@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ノート集計（スタッフ用）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 受付ノートの横に置く集計台。1ページずつ、迷わず、大きく。
+   IDEA: 30行のノートの束。ページのタブをめくり、各ページの小計と、そこまでの累計が並ぶ。
+   PICTURE: 開いているページのカード（入力＋このページ＋累計）が主役。
+   COLOUR and TYPE: 炭色/生成りの地、区分色はカウントアプリと同じ（1,500ミント・1,200コーラル・1,000ブルー）。数字はBarlow Condensed。
+   LAYOUT: 上に累計の固定バー、ページタブ、ページカード、締め、履歴。 */
+:root{color-scheme:light dark;--bg:light-dark(#f3efe8,#141317);--panel:light-dark(#ffffff,#1f1d23);--ink:light-dark(#1b1a1e,#f5f2ee);--mute:light-dark(#5f5a62,#aaa3ab);--line:light-dark(#e2dcd2,#34313a);--warn:light-dark(#b45309,#fbbf24);--red:light-dark(#c4361e,#ff8a73);--c1500:#19c39a;--c1200:#ff6a4d;--c1000:#3d9bff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.num{font-family:"Barlow Condensed","Zen Kaku Gothic New",sans-serif;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wrap{max-width:640px;margin:0 auto;padding:0 12px 80px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.hd{max-width:640px;margin:0 auto;padding:8px 12px;display:grid;grid-template-columns:1fr auto;gap:0 10px;align-items:end}
+.hd h1{margin:0;font-size:14px;color:var(--mute);font-weight:700;white-space:nowrap}
+.hd .sync{font-size:11px;color:var(--mute);font-weight:500;margin-left:4px}
+.repbtn{font:inherit;font-weight:900;font-size:15px;min-height:40px;padding:0 14px;border-radius:999px;border:0;background:#06c755;color:#fff;cursor:pointer}
+.repbtn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.hd>div{white-space:nowrap}
+.big{font-size:clamp(30px,10vw,46px);line-height:1}
+.lab{font-size:13px;color:var(--mute);margin-right:4px}
+.r{text-align:right}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:12px 0 8px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;font:inherit;font-weight:700;min-width:54px;min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;position:relative;padding:0 10px}
+.tab[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab .dot{position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:var(--warn)}
+.tab.add{border-style:dashed}
+.tab:focus-visible,.btn:focus-visible,.seg button:focus-visible,.x:focus-visible{outline:3px solid var(--c1000);outline-offset:2px}
+section,.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:10px}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.ph h2{margin:0;font-size:22px;font-weight:900}
+.badge{font-size:15px;font-weight:700;padding:4px 10px;border-radius:999px;border:1.5px solid var(--line);white-space:nowrap}
+.badge.ok{border-color:var(--c1500);color:light-dark(#0b7a5f,#5fe0bd)}
+.badge.ng{border-color:var(--warn);color:var(--warn);background:light-dark(#fff7e6,#2a2210)}
+.in{display:grid;grid-template-columns:max-content 84px max-content minmax(0,1fr);gap:8px;align-items:center;padding:7px 0;border-bottom:1px dashed var(--line)}
+.in .p{font-size:26px;padding-left:10px;border-left:6px solid var(--c)}
+.in .u{font-size:17px}
+.in .amt{font-size:24px;text-align:right}
+.in .amt.zero{color:var(--mute);font-weight:600}
+.in.small .p{font-size:17px;font-family:inherit;font-weight:700;border-left-color:var(--line)}
+input{font:700 28px/1 "Barlow Condensed","Zen Kaku Gothic New",sans-serif;width:100%;min-height:50px;text-align:center;border-radius:12px;border:2px solid var(--c,var(--line));background:var(--bg);color:var(--ink);padding:4px 6px}
+input:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
+input::placeholder{color:var(--mute);font-weight:600}
+input[type=date]{font:700 20px/1 "Zen Kaku Gothic New",sans-serif;text-align:left;padding:8px 12px}
+.adj{display:grid;grid-template-columns:max-content max-content minmax(0,1fr);gap:8px;align-items:center;padding:7px 0;border-bottom:1px dashed var(--line)}
+.adj .t{font-size:17px;font-weight:700;white-space:nowrap}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{font:inherit;font-weight:900;font-size:15px;min-height:46px;min-width:46px;padding:0 8px;border:0;background:none;color:var(--mute);cursor:pointer;white-space:nowrap}
+.seg .sr[aria-pressed=true]{background:#d63b22;color:#fff}.seg .sb[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.adj input{text-align:right;padding-right:12px}
+.adj input.red{color:var(--red);border-color:var(--red)}
+.ex input{text-align:right;padding-right:12px;color:var(--red)}
+.box{border-radius:12px;padding:10px 12px;margin-top:10px}
+.box h3{margin:0 0 4px;font-size:15px;color:var(--mute);font-weight:700}
+.pg{background:light-dark(#f6f3ee,#17161a)}
+.cum{border:2px solid var(--ink)}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:2px 12px;align-items:baseline}
+.kv .k{font-size:15px}.kv .n{font-size:17px;color:var(--mute);text-align:right}.kv .v{font-size:22px;text-align:right}
+.kv .b{font-weight:900;font-size:17px}.kv .vb{font-size:clamp(28px,9vw,36px)}
+.kv .neg{color:var(--red)}
+.nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.btn{font:inherit;font-weight:700;min-height:50px;padding:6px 14px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.ghost{background:none;color:var(--ink);border:1.5px solid var(--line)}
+.btn.wide{width:100%;font-size:19px;min-height:58px}
+.btn:disabled{opacity:.35;cursor:default}
+.x{font:inherit;min-width:44px;min-height:44px;border:0;border-radius:10px;background:none;color:var(--mute);font-size:15px;cursor:pointer;text-decoration:underline}
+h2.s{font-size:18px;margin:0 0 8px;font-weight:900}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;margin-bottom:10px}
+.tgl{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;cursor:pointer}
+.tgl input{width:52px;min-height:30px;accent-color:var(--c1500)}
+.hint{font-size:14px;color:var(--mute);margin:4px 0 0}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tools .btn{flex:1 1 140px}
+.hitem{border-top:1px solid var(--line);padding:10px 0}
+.hitem:first-child{border-top:0}
+.hitem .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.hitem .top .num{font-size:24px}
+.hitem .m{font-size:14px;color:var(--mute)}
+.empty{color:var(--mute);font-size:15px;margin:4px 0}
+.toast{position:fixed;left:50%;bottom:16px;transform:translate(-50%,150%);transition:transform .2s;z-index:20;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 10px 10px 16px;display:flex;gap:12px;align-items:center;max-width:calc(100% - 24px);font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.toast.on{transform:translate(-50%,0)}
+.toast span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toast button{font:inherit;font-weight:700;min-height:44px;padding:0 14px;border-radius:10px;border:0;background:var(--c1200);color:#141217;cursor:pointer;white-space:nowrap}
+.toast button[hidden]{display:none}
+.modal{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:16px}
+.modal[hidden]{display:none}
+.mcard{background:var(--panel);color:var(--ink);border-radius:18px;padding:20px;max-width:420px;width:100%}
+.mcard h3{margin:0 0 8px;font-size:20px}.mcard p{margin:0 0 16px;color:var(--mute)}
+.mcard .tools{justify-content:flex-end}.mcard .tools .btn{flex:0 0 auto}
+.rp{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);font-weight:700}
+.rv{font-size:28px}
+.hstep{display:flex;align-items:center;gap:6px}.hstep .btn{min-width:46px;min-height:46px;padding:0;font-size:22px}.hstep .num{font-size:28px;min-width:3.2em;text-align:center}
+.rin{display:flex;align-items:center;gap:6px}.rin input{width:96px}
+#rEm button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.rtext{white-space:pre-wrap;font:16px/1.6 "Zen Kaku Gothic New",sans-serif;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:12px 0 10px}
+.copyb{background:#06c755;color:#fff}
+.copyb:disabled{opacity:.35}
+.fld{display:grid;gap:4px;margin-bottom:10px}.fld label{font-size:15px;font-weight:700}
+input.txt{font:700 19px/1.3 "Zen Kaku Gothic New",sans-serif;text-align:left;padding:8px 12px;border-color:var(--line)}
+.tpl{width:100%;font:16px/1.6 "Zen Kaku Gothic New",sans-serif;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:10px 12px;resize:vertical}
+.tpl:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
+.tokens{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tok{font:inherit;font-weight:700;font-size:15px;min-height:44px;padding:0 12px;border-radius:999px;border:1.5px solid var(--c1500);background:none;color:var(--ink);cursor:pointer}
+.tok:focus-visible{outline:3px solid var(--c1000);outline-offset:2px}
+.pv{font-size:14px;color:var(--mute);margin:12px 0 0;font-weight:700}
+.danger{background:#d63b22!important;color:#fff!important}
+/* 報告書（スクショ用・記録用）*/
+.ov{position:fixed;inset:0;z-index:25;background:#0c0b0e;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:8px}
+.ov[hidden]{display:none}
+.paper{background:#fbfaf7;color:#111;width:100%;max-width:480px;margin:0 auto;border-radius:10px;padding:12px 16px 14px;flex:1 0 auto;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.paper.rec{flex:0 0 auto;justify-content:flex-start}
+.pp{display:flex;justify-content:space-between;align-items:baseline;gap:8px;white-space:nowrap}
+.pp .shop{font-size:clamp(24px,7.6vw,32px);font-weight:900;letter-spacing:.03em}
+.pp .who{font-size:clamp(19px,5.8vw,24px);font-weight:900}
+.pdate{font-size:clamp(24px,7.6vw,32px);font-weight:900;text-align:center;padding:0 0 6px;border-bottom:3px solid #111;white-space:nowrap}
+.pdet{display:grid;grid-template-columns:max-content max-content minmax(0,1fr);gap:0 12px;align-items:baseline;color:#3b3833;font-size:16px}
+.pdet .num{font-size:21px;font-weight:600}
+.pbig{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:baseline;gap:4px 10px;border-top:3px solid #111;padding-top:6px}
+.pbig .k{font-size:20px;font-weight:900;white-space:nowrap}
+.pbig .v{font-size:clamp(36px,12vw,52px);text-align:right;line-height:1.08}
+.pbig .k.s{font-size:16px;font-weight:700;color:#3b3833}.pbig .v.s{font-size:clamp(22px,7vw,28px);color:#3b3833}
+.penc{background:#111;color:#fbfaf7;border-radius:10px;padding:6px 14px 8px;display:grid}
+.penc .k{font-size:20px;font-weight:900}
+.penc .v{font-size:clamp(38px,13vw,56px);text-align:right;line-height:1.02}
+.penc .sub{text-align:right;font-size:15px;color:#d9d3c8}
+.rtab{width:100%;border-collapse:collapse;font-size:15px;margin-top:4px}
+.rtab th{font-size:12px;font-weight:700;color:#5b564e;text-align:right;padding:4px 3px;border-bottom:2px solid #111;white-space:nowrap}
+.rtab th:first-child,.rtab td:first-child{text-align:left}
+.rtab td{padding:5px 3px;text-align:right;border-bottom:1px dashed #cfc9bf;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:18px;white-space:nowrap}
+.rtab tfoot td{border-top:2px solid #111;border-bottom:0;font-size:19px}
+.rtab .w{color:#b45309}
+.rtab .cp{display:block;font-size:12px;color:#6b665e;line-height:1.1}
+.rnote{font-size:14px;color:#3b3833;margin:4px 0 0}
+.rsum{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:baseline;font-size:16px;margin-top:8px}
+.rsum .num{font-size:22px;text-align:right}
+.rsum .b{font-weight:900}.rsum .vb{font-size:30px}
+.oclose{display:block;max-width:480px;width:100%;margin:0 auto;min-height:52px}
+.foot{font-size:13px;color:var(--mute);margin-top:16px;text-align:center}
+@media(max-width:380px){.in{grid-template-columns:max-content 70px max-content minmax(0,1fr)}.in .p{font-size:22px}.in .amt{font-size:21px}input{font-size:25px}.rtab td{font-size:16px;padding:5px 2px}.rtab th{padding:4px 2px}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+<style>
+.in .p small{display:block;font-family:"Zen Kaku Gothic New",sans-serif;font-size:13px;font-weight:700;color:var(--mute);line-height:1.1}
+.wiz{position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto;display:flex;flex-direction:column}
+.wiz[hidden]{display:none}
+.wz{max-width:560px;width:100%;margin:0 auto;padding:16px 16px 24px;flex:1 0 auto;display:flex;flex-direction:column;gap:12px}
+.wdots{display:flex;gap:6px;justify-content:center;padding-top:4px}
+.wdots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.wdots i.on{background:var(--ink)}
+.wz h2{margin:6px 0 0;font-size:26px;line-height:1.2;font-weight:900}
+.wz .lead{margin:0;color:var(--mute);font-size:16px}
+.wbody{flex:1 0 auto;display:flex;flex-direction:column;gap:10px}
+.wnav{display:grid;grid-template-columns:1fr 2fr;gap:8px}
+.cat{display:grid;grid-template-columns:10px minmax(0,1fr) 96px 44px;gap:6px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px}
+.cat .sw{width:10px;align-self:stretch;border-radius:4px}
+.cat input{font-size:19px;min-height:46px}
+.cat input.nm{font:700 17px/1.3 "Zen Kaku Gothic New",sans-serif;text-align:left;padding:8px 10px;border-color:var(--line)}
+.cat input.pr{text-align:right;padding-right:10px;border-color:var(--line)}
+.cat .ops{display:flex;flex-direction:column;gap:2px}
+.cat .ops button{font:inherit;font-size:13px;min-height:22px;border:0;background:none;color:var(--mute);cursor:pointer;padding:0}
+.cat .del{font-size:20px!important;min-height:44px!important}
+.wsum{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:16px}
+.wsum b{font-weight:700;color:var(--mute);font-size:14px}
+.err{color:var(--red);font-weight:700;font-size:15px;margin:0}
+.sumlist{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;font-size:16px;margin-bottom:10px}
+.sumlist b{color:var(--mute);font-size:14px;font-weight:700}
+</style>
+</head>
+<body>
+<header><div class="hd">
+  <h1 id="hShop">ノート集計</h1><div class="r"><button class="repbtn" id="repOpen">人数報告</button></div>
+  <div><span class="lab">人数</span><span class="num big" id="hP">0</span><span class="lab">人</span></div>
+  <div class="r"><span class="lab">総合計</span><span class="num big" id="hG">¥0</span></div>
+</div></header>
+
+<div class="wrap">
+  <div class="tabs" id="tabs" role="tablist" aria-label="ページ"></div>
+  <div class="card" id="page"></div>
+
+  <section>
+    <h2 class="s">売上報告書</h2>
+    <div class="row2"><input type="date" id="date" aria-label="営業日"><span class="hint" style="margin:0">営業日</span></div>
+    <button class="btn wide" id="preview">売上報告書を見る</button>
+    <div class="tools"><button class="btn ghost" id="clearDraft">新しい日を始める</button></div>
+  </section>
+
+  <section>
+    <h2 class="s">設定</h2>
+    <div class="sumlist" id="setSum"></div>
+    <div class="tools"><button class="btn" id="openWiz">設定ガイドを開く</button></div>
+  </section>
+
+  <section id="tplSec">
+    <h2 class="s">人数報告の送信文</h2>
+    <p class="hint" style="margin:-4px 0 8px">いつも送っている文を貼り付けて、数字が入る場所にカーソルを置き、下のボタンで差し込みを入れてください。</p>
+    <textarea id="tpl" class="tpl" rows="6" aria-label="送信文のテンプレート"></textarea>
+    <div class="tokens" id="tokens"></div>
+    <h3 class="pv">こうなります（例）</h3>
+    <pre class="rtext" id="tplPrev"></pre>
+    <div class="tools"><button class="btn ghost" id="tplReset">最初の形に戻す</button></div>
+  </section>
+  <p class="foot">入力と設定は、このスマホの中だけに保存されます。</p>
+</div>
+
+<div class="wiz" id="wiz" hidden role="dialog" aria-modal="true" aria-labelledby="wT"><div class="wz">
+  <div class="wdots" id="wDots"></div>
+  <h2 id="wT"></h2><p class="lead" id="wL"></p>
+  <div class="wbody" id="wB"></div>
+  <p class="err" id="wE"></p>
+  <div class="wnav"><button class="btn ghost" id="wBack">戻る</button><button class="btn" id="wNext">次へ</button></div>
+</div></div>
+
+<div class="ov" id="ov" hidden role="dialog" aria-modal="true" aria-label="売上報告書">
+  <div class="paper" id="paper"></div>
+  <button class="btn wide oclose" id="ovClose">閉じる</button>
+</div>
+<div class="modal" id="rep" hidden><div class="mcard" role="dialog" aria-modal="true" aria-labelledby="repT">
+  <h3 id="repT">人数報告</h3>
+  <div class="rp"><span>時刻</span><div class="hstep"><button class="btn ghost" id="hM" aria-label="1時間戻す">−</button><span class="num" id="hV">21時</span><button class="btn ghost" id="hP2" aria-label="1時間進める">＋</button></div></div>
+  <div class="rp"><span>トータル入場数</span><span class="num rv" id="rTot">0名</span></div>
+  <div class="rp"><span>現在の店内人数</span><div class="rin"><input id="rIn" inputmode="numeric" placeholder="?" aria-label="現在の店内人数"><span>名</span></div></div>
+  <div class="rp"><span>満員マーク</span><div class="seg" id="rEm" role="group" aria-label="🈵を付けるか"><button data-em="🈵">🈵 付ける</button><button data-em="">付けない</button></div></div>
+  <pre class="rtext" id="rText"></pre>
+  <button class="btn wide copyb" id="rCopy">送信文をコピー</button>
+  <p class="hint" id="rHint">コピーしたら、LINEのトークに貼り付けて送ってください</p>
+  <div class="tools"><button class="btn ghost" id="rEdit">送信文を編集</button><button class="btn ghost" id="rClose">閉じる</button></div>
+</div></div>
+<div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="tUndo" hidden>取り消す</button></div>
+<div class="modal" id="modal" hidden><div class="mcard" role="dialog" aria-modal="true" aria-labelledby="mT">
+  <h3 id="mT"></h3><p id="mB"></p>
+  <div class="tools"><button class="btn ghost" id="mNo">やめる</button><button class="btn" id="mOk">OK</button></div>
+</div></div>
+
+<script>
+{
+const KEY='note-staff-v2';
+const PAL=['#19c39a','#ff6a4d','#3d9bff','#e0a800','#a66cff','#8a9099'];
+const TPL_DEF='【{時}時時点】{店名}\nトータル入場数：{入場数}名\n現在の店内人数：{店内}名　{満}\n宜しくお願いします。';
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const fmt=n=>Math.round(n||0).toLocaleString('ja-JP');
+const yen=n=>(n<0?'−¥':'¥')+fmt(Math.abs(n));
+const toN=v=>{const t=String(v).replace(/[０-９]/g,d=>'０１２３４５６７８９'.indexOf(d)).replace(/[^\d]/g,'');return t?Math.min(parseInt(t,10),99999999):0};
+const p2=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
+const okDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(String(s));
+const jdate=s=>{const [y,m,d]=String(s).split('-').map(Number);const w='日月火水木金土'[new Date(y,m-1,d).getDay()];return `${m}月${d}日（${w}）`};
+const avg=(g,n)=>n?Math.round(g/n):0;
+const uid=()=>Math.random().toString(36).slice(2,8);
+const newPage=()=>({c:{},g:0,a:0,red:true,ex:0});
+const blankDraft=()=>({date:today(),pages:[newPage()],cur:0});
+const defSet=()=>({setup:false,shop:'',who:'',cats:[{id:uid(),name:'',price:1500},{id:uid(),name:'',price:1200},{id:uid(),name:'',price:1000}],goods:{on:true,name:'ジュース',price:200},lines:30,check:true,tpl:TPL_DEF,repEm:'',repIn:null});
+let S={draft:blankDraft(),set:defSet(),u:0};
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.draft&&Array.isArray(o.draft.pages)&&o.draft.pages.length&&o.set&&Array.isArray(o.set.cats))S=o}catch(e){}
+S.set=Object.assign(defSet(),S.set);
+function save(){S.u=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const CATS=()=>S.set.cats.filter(c=>c.price>0);
+const colOf=id=>PAL[Math.max(0,S.set.cats.findIndex(c=>c.id===id))%PAL.length];
+const catLabel=c=>(c.name?c.name+' ':'')+'¥'+fmt(c.price);
+
+/* ---------- 計算 ---------- */
+function pcalc(p){const cs=CATS();const amt=cs.map(c=>c.price*(p.c[c.id]||0));const ppl=cs.reduce((a,c)=>a+(p.c[c.id]||0),0);
+  const goods=S.set.goods.on?(p.g||0)*S.set.goods.price:0;const adj=(p.a||0)*(p.red===false?1:-1);
+  const rev=amt.reduce((a,b)=>a+b,0);const gross=rev+goods+adj;return {amt,ppl,rev,goods,adj,ex:p.ex||0,gross,net:gross-(p.ex||0)}}
+function sumUpTo(pages,k){const t={c:{},ppl:0,rev:0,g:0,goods:0,adj:0,ex:0,gross:0};
+  pages.slice(0,k+1).forEach(p=>{const r=pcalc(p);CATS().forEach(c=>t.c[c.id]=(t.c[c.id]||0)+(p.c[c.id]||0));t.ppl+=r.ppl;t.rev+=r.rev;if(S.set.goods.on)t.g+=p.g||0;t.goods+=r.goods;t.adj+=r.adj;t.ex+=r.ex;t.gross+=r.gross});
+  t.net=t.gross-t.ex;return t}
+const L=()=>S.set.lines||30;
+const warnL=(pages,k)=>S.set.check&&k<pages.length-1&&pcalc(pages[k]).ppl!==L();
+
+/* ---------- 画面 ---------- */
+const D=()=>S.draft;
+function drawTabs(){const ps=D().pages;
+  $('#tabs').innerHTML=ps.map((p,i)=>`<button class="tab" role="tab" data-go="${i}" aria-current="${i===D().cur}">P${i+1}${warnL(ps,i)?'<i class="dot" aria-label="人数が行数と違います"></i>':''}</button>`).join('')+'<button class="tab add" id="addPage" aria-label="ページを追加">＋</button>';
+  const cur=$('#tabs [aria-current=true]');if(cur)cur.scrollIntoView({block:'nearest',inline:'nearest'})}
+function drawPage(){const k=D().cur,p=D().pages[k],g=S.set.goods;
+  $('#page').innerHTML=`
+   <div class="ph"><h2>${k+1}ページ目</h2><span class="badge" id="bL"></span></div>
+   ${CATS().map((c,i)=>`<div class="in" style="--c:${colOf(c.id)}"><span class="num p">${c.name?`<small>${esc(c.name)}</small>`:''}${fmt(c.price)}×</span><input data-cid="${c.id}" inputmode="numeric" placeholder="0" value="${p.c[c.id]||''}" aria-label="${esc(catLabel(c))}の人数"><span class="u">人</span><span class="num amt" id="pa${i}"></span></div>`).join('')}
+   ${g.on?`<div class="in small"><span class="p">${esc(g.name||'物販')}</span><input data-f="g" inputmode="numeric" placeholder="0" value="${p.g||''}" aria-label="${esc(g.name||'物販')}の数（1つ${g.price}円）"><span class="u">個</span><span class="num amt" id="pag"></span></div>`:''}
+   <div class="adj"><span class="t">使途不明金</span><div class="seg" role="group" aria-label="赤でマイナス、黒でプラス"><button class="sr" data-red="1" aria-pressed="${p.red!==false}">赤 −</button><button class="sb" data-red="0" aria-pressed="${p.red===false}">黒 ＋</button></div><input data-f="a" inputmode="numeric" placeholder="0" value="${p.a||''}" aria-label="使途不明金の金額" class="${p.red!==false?'red':''}"></div>
+   <div class="adj ex"><span class="t">備品購入</span><span class="hint" style="margin:0">−</span><input data-f="ex" inputmode="numeric" placeholder="0" value="${p.ex||''}" aria-label="備品購入の金額"></div>
+   <div class="box pg"><h3>このページ</h3><div class="kv" id="kvPage"></div></div>
+   <div class="box cum"><h3 id="cumT"></h3><div class="kv" id="kvCum"></div></div>
+   <div class="nav"><button class="btn ghost" id="prev">← 前のページ</button><button class="btn" id="next">次のページ →</button></div>
+   <div class="tools" style="justify-content:flex-end"><button class="x" id="delPage">このページを削除</button></div>`;
+  updateNums()}
+function kvRows(rows){return rows.map(r=>`<span class="k${r.b?' b':''}">${esc(r.k)}</span><span class="num n">${r.n||''}</span><span class="num v${r.b?' vb':''}${r.neg?' neg':''}">${r.v}</span>`).join('')}
+function updateNums(){const ps=D().pages,k=D().cur,p=ps[k],r=pcalc(p),t=sumUpTo(ps,k),all=sumUpTo(ps,ps.length-1),g=S.set.goods;
+  CATS().forEach((c,i)=>{const e=$('#pa'+i);if(!e)return;e.textContent='= '+fmt(r.amt[i]);e.classList.toggle('zero',!r.amt[i])});
+  const eg=$('#pag');if(eg){eg.textContent='= '+fmt(r.goods);eg.classList.toggle('zero',!r.goods)}
+  const b=$('#bL'),last=k===ps.length-1;
+  if(!S.set.check){b.className='badge';b.textContent=r.ppl+'人'}
+  else if(last){b.className='badge';b.textContent=r.ppl+'人（最終ページ）'}
+  else{b.className='badge '+(r.ppl===L()?'ok':'ng');b.textContent=r.ppl+' / '+L()+'人'+(r.ppl===L()?'':' 要確認')}
+  const rows=[{k:'人数',v:r.ppl+'人'},{k:'入場料',v:yen(r.rev)}];
+  if(r.goods)rows.push({k:g.name||'物販',n:p.g+'個',v:yen(r.goods)});
+  if(r.adj)rows.push({k:'使途不明金',v:(r.adj<0?'−':'＋')+'¥'+fmt(Math.abs(r.adj)),neg:r.adj<0});
+  rows.push({k:'小計',v:yen(r.gross),b:1});
+  if(r.ex)rows.push({k:'備品購入',v:'−¥'+fmt(r.ex),neg:1});
+  $('#kvPage').innerHTML=kvRows(rows);
+  $('#cumT').textContent=k===0?'累計（1ページ目まで）':`累計（1〜${k+1}ページ目）`;
+  const cr=CATS().map(c=>({k:catLabel(c),n:(t.c[c.id]||0)+'人',v:yen(c.price*(t.c[c.id]||0))}));
+  cr.push({k:'人数',v:t.ppl+'人',b:1});
+  if(t.goods)cr.push({k:g.name||'物販',n:t.g+'個',v:yen(t.goods)});
+  if(t.adj)cr.push({k:'使途不明金',v:(t.adj<0?'−':'＋')+'¥'+fmt(Math.abs(t.adj)),neg:t.adj<0});
+  cr.push({k:'総合計',v:yen(t.gross),b:1});
+  if(t.ex){cr.push({k:'備品購入',v:'−¥'+fmt(t.ex),neg:1});cr.push({k:'実際封入額',v:yen(t.net),b:1})}
+  $('#kvCum').innerHTML=kvRows(cr);
+  $('#hP').textContent=fmt(all.ppl);$('#hG').textContent=yen(all.gross);
+  $('#prev').disabled=k===0;$('#next').textContent=last?'＋ 次のページ':'次のページ →';
+  document.querySelectorAll('#tabs .tab[data-go]').forEach((el,i)=>{if(!!el.querySelector('.dot')!==warnL(ps,i))drawTabs()})}
+function drawSet(){const s=S.set;$('#hShop').textContent=s.shop?s.shop+'（ノート集計）':'ノート集計';
+  $('#setSum').innerHTML=`<b>店名</b><span>${esc(s.shop||'未設定')}</span><b>担当</b><span>${esc(s.who||'未設定')}</span>
+   <b>料金区分</b><span>${CATS().map(c=>esc(catLabel(c))).join('、')||'未設定'}</span>
+   <b>物販</b><span>${s.goods.on?esc((s.goods.name||'物販')+' ¥'+fmt(s.goods.price)):'使わない'}</span>
+   <b>1ページ</b><span>${s.lines}行${s.check?'（人数チェックあり）':'（チェックなし）'}</span>`;
+  $('#tpl').value=s.tpl;tplPrev()}
+function drawAll(){if(D().cur>=D().pages.length)D().cur=D().pages.length-1;$('#date').value=okDate(D().date)?D().date:today();drawSet();drawTabs();drawPage()}
+
+/* ---------- 入力 ---------- */
+$('#page').addEventListener('input',e=>{const el=e.target;if(el.tagName!=='INPUT')return;const p=D().pages[D().cur];const v=toN(el.value);
+  if(el.dataset.cid)p.c[el.dataset.cid]=v;else p[el.dataset.f]=v;save();updateNums()});
+$('#page').addEventListener('change',e=>{const el=e.target;if(el.tagName==='INPUT'){const v=toN(el.value);el.value=v?String(v):''}});
+$('#page').addEventListener('focusin',e=>{if(e.target.tagName==='INPUT')e.target.select()});
+$('#page').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.tagName!=='INPUT')return;e.preventDefault();const ins=[...$('#page').querySelectorAll('input')];const i=ins.indexOf(e.target);if(ins[i+1])ins[i+1].focus();else e.target.blur()});
+$('#page').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;const p=D().pages[D().cur];
+  if(t.dataset.red!=null){p.red=t.dataset.red==='1';save();t.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));t.closest('.adj').querySelector('input').classList.toggle('red',p.red);updateNums();return}
+  if(t.id==='prev'){go(D().cur-1);return}
+  if(t.id==='next'){if(D().cur===D().pages.length-1)addPage();else go(D().cur+1);return}
+  if(t.id==='delPage'){const k=D().cur;const r=pcalc(p);const has=r.ppl||p.g||p.a||p.ex;
+    if(has&&!await ask(`${k+1}ページ目を削除しますか？`,`${r.ppl}人・小計 ${yen(r.gross)} の入力が消えます。`,'削除',true))return;
+    const old=D().pages.splice(k,1)[0];if(!D().pages.length)D().pages.push(newPage());D().cur=Math.max(0,Math.min(k,D().pages.length-1));save();drawTabs();drawPage();
+    toast(`${k+1}ページ目を削除`,()=>{D().pages.splice(k,0,old);D().cur=k;save();drawTabs();drawPage()})}});
+function go(k){D().cur=Math.max(0,Math.min(k,D().pages.length-1));save();drawTabs();drawPage();window.scrollTo({top:0})}
+function addPage(){D().pages.push(newPage());go(D().pages.length-1);const f=$('#page input');if(f)f.focus({preventScroll:true})}
+$('#tabs').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.id==='addPage')addPage();else go(+t.dataset.go)});
+$('#date').addEventListener('change',e=>{if(okDate(e.target.value)){D().date=e.target.value;save()}});
+$('#clearDraft').onclick=async()=>{if(!await ask('新しい日を始めますか？','すべてのページの入力を消して、1ページ目からにします。','全部消す',true))return;
+  const old=S.draft;S.draft=blankDraft();save();drawAll();toast('消しました',()=>{S.draft=old;save();drawAll()})};
+
+/* ---------- 売上報告書（スクショ用） ---------- */
+function makeRec(){const ps=D().pages;const t=sumUpTo(ps,ps.length-1);return Object.assign(t,{date:okDate(D().date)?D().date:today()})}
+$('#preview').onclick=()=>{const r=makeRec(),s=S.set,adj=r.adj;
+  $('#paper').innerHTML=`<div><div class="pp"><span class="shop">${esc(s.shop||'店名未設定')}</span><span class="who">${s.who?'担当：'+esc(s.who):''}</span></div><div class="pdate">${jdate(r.date).replace('）','曜日）')}</div></div>
+   <div class="pdet">
+    ${CATS().map(c=>`<span class="num">${c.name?esc(c.name)+' ':''}${fmt(c.price)}×</span><span class="num r">${r.c[c.id]||0}人</span><span class="num r">= ${fmt(c.price*(r.c[c.id]||0))}</span>`).join('')}
+    ${s.goods.on?`<span>${esc(s.goods.name||'物販')}</span><span class="num r">${r.g}個</span><span class="num r">= ${fmt(r.goods)}</span>`:''}
+    ${adj?`<span>使途不明金</span><span></span><span class="num r"${adj<0?' style="color:#c4361e"':''}>${adj<0?'−':'＋'} ${fmt(Math.abs(adj))}</span>`:''}
+   </div>
+   <div class="pbig">
+    <span class="k">総合計</span><span class="num v">¥${fmt(r.gross)}</span>
+    <span class="k">人数</span><span class="num v">${fmt(r.ppl)}人</span>
+    <span class="k s">客単価</span><span class="num v s">¥${fmt(avg(r.gross,r.ppl))}</span>
+   </div>
+   <div class="penc"><span class="k">実際封入額</span><span class="num v">¥${fmt(r.net)}</span>
+    <span class="sub">${r.ex?`総合計 ¥${fmt(r.gross)} − 備品購入 ¥${fmt(r.ex)}`:'備品購入なし'}</span></div>`;
+  $('#ov').hidden=false;$('#ov').scrollTop=0;$('#ovClose').focus({preventScroll:true})};
+$('#ovClose').onclick=()=>{$('#ov').hidden=true};
+
+/* ---------- 送信文 ---------- */
+const TOK=[['{時}','時（21）'],['{時刻}','時刻（21:30）'],['{入場数}','トータル入場数'],['{店内}','店内人数'],['{満}','🈵マーク'],['{店名}','店名'],['{担当}','担当'],['{総合計}','総合計'],['{日付}','日付']];
+function fill(tpl,v,set){const st=set||S.set;let t=String(tpl);const map={'{時}':v.h,'{時刻}':v.hm,'{入場数}':v.tot,'{店内}':v.inside,'{満}':v.em,'{店名}':st.shop||'','{担当}':st.who||'','{総合計}':fmt(v.gross),'{日付}':v.date};
+  Object.keys(map).forEach(k=>{t=t.split(k).join(String(map[k]))});
+  return t.split('\n').map(l=>l.replace(/[ 　\t]+$/,'')).join('\n')}
+const EX={h:21,hm:'21:30',tot:130,inside:19,em:'🈵',gross:156000,date:jdate(today())};
+function tokBar(bar,ta,onChange){bar.innerHTML=TOK.map(([k,l])=>`<button class="tok" data-tok="${k}">${l}</button>`).join('');let pos=null;
+  ta.addEventListener('blur',()=>{pos=[ta.selectionStart,ta.selectionEnd]});
+  bar.addEventListener('mousedown',e=>{if(e.target.closest('.tok'))e.preventDefault()});
+  bar.addEventListener('click',e=>{const b=e.target.closest('[data-tok]');if(!b)return;const v=ta.value;
+    const [a,z]=document.activeElement===ta?[ta.selectionStart,ta.selectionEnd]:(pos||[v.length,v.length]);
+    ta.value=v.slice(0,a)+b.dataset.tok+v.slice(z);const c=a+b.dataset.tok.length;ta.focus();ta.setSelectionRange(c,c);pos=[c,c];onChange(ta.value)});
+  ta.addEventListener('input',()=>onChange(ta.value))}
+function tplPrev(){$('#tplPrev').textContent=fill(S.set.tpl,EX)}
+tokBar($('#tokens'),$('#tpl'),v=>{S.set.tpl=v;save();tplPrev()});
+$('#tplReset').onclick=async()=>{if(!await ask('送信文を最初の形に戻しますか？','今の送信文は消えます。','戻す',true))return;const old=S.set.tpl;S.set.tpl=TPL_DEF;save();drawSet();toast('戻しました',()=>{S.set.tpl=old;save();drawSet()})};
+
+let rh=0;
+function repVals(){const a=sumUpTo(D().pages,D().pages.length-1);const v=$('#rIn').value.trim();
+  return {h:rh,hm:rh+':'+p2(new Date().getMinutes()),tot:a.ppl,inside:v===''?'?':toN(v),em:S.set.repEm||'',gross:a.gross,date:jdate(D().date)}}
+function repUpd(){const v=repVals();$('#hV').textContent=rh+'時';$('#rTot').textContent=v.tot+'名';
+  document.querySelectorAll('#rEm button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.em===(S.set.repEm||'')));
+  const ok=$('#rIn').value.trim()!==''||!S.set.tpl.includes('{店内}');$('#rText').textContent=fill(S.set.tpl,v);$('#rCopy').disabled=!ok;
+  $('#rHint').textContent=ok?'コピーしたら、LINEのトークに貼り付けて送ってください':'現在の店内人数を入れるとコピーできます'}
+$('#repOpen').onclick=()=>{rh=new Date().getHours();$('#rIn').value=S.set.repIn!=null?String(S.set.repIn):'';$('#rep').hidden=false;repUpd();$('#rIn').focus();$('#rIn').select()};
+$('#hM').onclick=()=>{rh=(rh+23)%24;repUpd()};$('#hP2').onclick=()=>{rh=(rh+1)%24;repUpd()};
+$('#rIn').addEventListener('input',()=>{const v=$('#rIn').value.trim();S.set.repIn=v===''?null:toN(v);save();repUpd()});
+$('#rIn').addEventListener('change',()=>{const v=$('#rIn').value.trim();if(v!=='')$('#rIn').value=String(toN(v))});
+$('#rEm').addEventListener('click',e=>{const b=e.target.closest('[data-em]');if(!b)return;S.set.repEm=b.dataset.em;save();repUpd()});
+$('#rCopy').onclick=async()=>{const t=$('#rText').textContent;try{await navigator.clipboard.writeText(t);toast('送信文をコピーしました')}catch(e){const r=document.createRange();r.selectNodeContents($('#rText'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);toast('文を選択しました。長押しでコピーしてください')}};
+$('#rClose').onclick=()=>{$('#rep').hidden=true};
+$('#rEdit').onclick=()=>{$('#rep').hidden=true;$('#tplSec').scrollIntoView({block:'start'});$('#tpl').focus({preventScroll:true})};
+$('#rep').onclick=e=>{if(e.target.id==='rep')$('#rep').hidden=true};
+
+/* ---------- 設定ガイド ---------- */
+const STEPS=['ようこそ','お店と担当','料金区分','ノート','送信文','確認'];
+let W=null,ws=0;
+function openWiz(step){W=JSON.parse(JSON.stringify(S.set));ws=step||0;$('#wiz').hidden=false;wDraw()}
+function wDraw(){$('#wDots').innerHTML=STEPS.map((x,i)=>`<i class="${i<=ws?'on':''}" title="${x}"></i>`).join('');$('#wE').textContent='';
+  $('#wBack').textContent=ws===0?(S.set.setup?'閉じる':'あとで'):'戻る';$('#wNext').textContent=ws===STEPS.length-1?'使い始める':ws===0?'はじめる':'次へ';
+  const B=$('#wB');
+  if(ws===0){$('#wT').textContent='ノート集計の設定';$('#wL').textContent='お店に合わせて、店名・料金区分・送信文などを順番に設定します。2〜3分で終わります。あとから「設定ガイドを開く」でいつでも変えられます。';B.innerHTML=''}
+  if(ws===1){$('#wT').textContent='お店と担当';$('#wL').textContent='売上報告書と人数報告の送信文に入ります。';
+    B.innerHTML=`<div class="fld"><label for="wShop">店名</label><input id="wShop" class="txt" placeholder="例：〇〇店" autocomplete="off" value="${esc(W.shop)}"></div>
+     <div class="fld"><label for="wWho">担当（自分の名前）</label><input id="wWho" class="txt" placeholder="例：山田" autocomplete="off" value="${esc(W.who)}"></div>`;
+    $('#wShop').oninput=e=>{W.shop=e.target.value.slice(0,30)};$('#wWho').oninput=e=>{W.who=e.target.value.slice(0,20)}}
+  if(ws===2){$('#wT').textContent='料金区分';$('#wL').textContent='入場料の区分を、上から並べたい順に入れてください。名前は空でもかまいません（例：一般・学生）。';drawCats()}
+  if(ws===3){$('#wT').textContent='ノート';$('#wL').textContent='ノート1ページの行数（1ページに書ける人数）です。最後のページ以外でこの人数にならないと注意が出ます。';
+    B.innerHTML=`<div class="fld"><label for="wLines">1ページの行数</label><input id="wLines" inputmode="numeric" value="${W.lines}" style="width:120px"></div>
+     <label class="tgl"><span>人数チェックを使う</span><input type="checkbox" id="wChk" ${W.check?'checked':''}></label>`;
+    $('#wLines').oninput=e=>{W.lines=toN(e.target.value)};$('#wChk').onchange=e=>{W.check=e.target.checked}}
+  if(ws===4){$('#wT').textContent='人数報告の送信文';$('#wL').textContent='いつも送っている文を貼り付けて、数字が入る場所にカーソルを置き、ボタンで差し込みを入れてください。下に仕上がりの例が出ます。';
+    B.innerHTML=`<textarea id="wTpl" class="tpl" rows="6" aria-label="送信文のテンプレート"></textarea><div class="tokens" id="wTok"></div><h3 class="pv">こうなります（例）</h3><pre class="rtext" id="wPrev"></pre>`;
+    const ta=$('#wTpl');ta.value=W.tpl;const pv=()=>{$('#wPrev').textContent=fill(W.tpl,EX,W)};tokBar($('#wTok'),ta,v=>{W.tpl=v;pv()});pv()}
+  if(ws===5){$('#wT').textContent='この内容で始めます';$('#wL').textContent='まちがいがあれば「戻る」で直せます。';
+    const cs=W.cats.filter(c=>c.price>0);
+    B.innerHTML=`<div class="wsum"><b>店名</b><span>${esc(W.shop||'未設定')}</span><b>担当</b><span>${esc(W.who||'未設定')}</span>
+      <b>料金区分</b><span>${cs.map(c=>esc((c.name?c.name+' ':'')+'¥'+fmt(c.price))).join('<br>')}</span>
+      <b>物販</b><span>${W.goods.on?esc((W.goods.name||'物販')+' ¥'+fmt(W.goods.price)):'使わない'}</span>
+      <b>1ページ</b><span>${W.lines}行${W.check?'（チェックあり）':'（チェックなし）'}</span></div>
+      <pre class="rtext">${esc(fill(W.tpl,EX,W))}</pre>`}
+  $('#wiz').scrollTop=0}
+function drawCats(){const B=$('#wB');
+  B.innerHTML=W.cats.map((c,i)=>`<div class="cat"><i class="sw" style="background:${PAL[i%PAL.length]}"></i><input class="nm" data-i="${i}" data-k="name" placeholder="名前（任意）" value="${esc(c.name)}" aria-label="区分${i+1}の名前"><input class="pr" data-i="${i}" data-k="price" inputmode="numeric" placeholder="料金" value="${c.price||''}" aria-label="区分${i+1}の料金（円）">
+    <div class="ops"><button data-up="${i}" aria-label="上へ" ${i?'':'disabled'}>▲</button><button class="del" data-del="${i}" aria-label="区分${i+1}を消す">×</button></div></div>`).join('')
+   +`<button class="btn ghost" id="wAddCat">＋ 区分を追加</button>
+   <div class="card" style="margin-top:4px"><label class="tgl"><span><b>物販</b><br><span class="hint">ジュースなどを数で入れる欄を使う</span></span><input type="checkbox" id="wGon" ${W.goods.on?'checked':''}></label>
+   <div class="cat" id="wGrow" style="grid-template-columns:minmax(0,1fr) 96px;${W.goods.on?'':'display:none'}"><input class="nm" id="wGn" placeholder="品名" value="${esc(W.goods.name)}" aria-label="物販の品名"><input class="pr" id="wGp" inputmode="numeric" placeholder="値段" value="${W.goods.price||''}" aria-label="物販の値段（円）"></div></div>`;
+  B.querySelectorAll('.cat input[data-i]').forEach(el=>el.oninput=e=>{const c=W.cats[+el.dataset.i];if(el.dataset.k==='price')c.price=toN(el.value);else c.name=el.value.slice(0,12)});
+  B.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const i=+b.dataset.up;[W.cats[i-1],W.cats[i]]=[W.cats[i],W.cats[i-1]];drawCats()});
+  B.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{W.cats.splice(+b.dataset.del,1);drawCats()});
+  $('#wAddCat').onclick=()=>{if(W.cats.length>=6){$('#wE').textContent='区分は6つまでです';return}W.cats.push({id:uid(),name:'',price:0});drawCats();const ins=B.querySelectorAll('input.nm[data-i]');ins[ins.length-1].focus()};
+  $('#wGon').onchange=e=>{W.goods.on=e.target.checked;$('#wGrow').style.display=W.goods.on?'':'none'};
+  $('#wGn').oninput=e=>{W.goods.name=e.target.value.slice(0,12)};$('#wGp').oninput=e=>{W.goods.price=toN(e.target.value)}}
+$('#wNext').onclick=()=>{
+  if(ws===2){if(!W.cats.some(c=>c.price>0)){$('#wE').textContent='料金を1つ以上入れてください';return}if(W.goods.on&&!W.goods.price){$('#wE').textContent='物販の値段を入れるか、物販をオフにしてください';return}}
+  if(ws===3&&!(W.lines>0)){$('#wE').textContent='行数を入れてください';return}
+  if(ws<STEPS.length-1){ws++;wDraw();return}
+  W.setup=true;W.cats=W.cats.filter(c=>c.price>0);S.set=W;W=null;save();$('#wiz').hidden=true;drawAll();toast('設定しました')};
+$('#wBack').onclick=()=>{if(ws>0){ws--;wDraw();return}$('#wiz').hidden=true;W=null;if(!S.set.setup){S.set.setup=true;save()}};
+$('#openWiz').onclick=()=>openWiz(1);
+
+/* ---------- 共通 ---------- */
+let tt=0,undoFn=null;
+function toast(m,undo){$('#tMsg').textContent=m;undoFn=undo||null;$('#tUndo').hidden=!undo;$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),undo?5000:2200)}
+$('#tUndo').onclick=()=>{if(undoFn)undoFn();undoFn=null;$('#toast').classList.remove('on')};
+let res=null;
+function ask(t,b,ok,danger){$('#mT').textContent=t;$('#mB').textContent=b;const o=$('#mOk');o.textContent=ok;o.classList.toggle('danger',!!danger);$('#modal').hidden=false;o.focus();return new Promise(r=>res=r)}
+const done=v=>{$('#modal').hidden=true;if(res)res(v);res=null};
+$('#mOk').onclick=()=>done(true);$('#mNo').onclick=()=>done(false);
+$('#modal').onclick=e=>{if(e.target.id==='modal')done(false)};
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#modal').hidden){done(false);return}if(!$('#rep').hidden){$('#rep').hidden=true;return}if(!$('#ov').hidden)$('#ov').hidden=true});
+
+drawAll();
+if(!S.set.setup)openWiz(0);
+}
+</script>
+</body>
+</html>
