@@ -272,7 +272,7 @@ h2.s{font-weight:700;font-size:18px}
   <section>
     <h2 class="s">設定</h2>
     <div class="sumlist" id="setSum"></div>
-    <div class="tools"><button class="btn" id="openWiz">設定ガイドを開く</button><button class="btn ghost" id="invOpen">このアプリを紹介</button></div>
+    <div class="tools"><button class="btn" id="openWiz">店名・料金区分・物販を変える</button><button class="btn ghost" id="invOpen">このアプリを紹介</button></div>
   </section>
 
   <section id="tplSec">
@@ -376,7 +376,7 @@ function drawPage(){const k=D().cur,p=D().pages[k],g=S.set.goods;
     <div class="sh-foot" id="shFoot"></div>
    </div>
    <div class="nav"><button class="btn ghost" id="prev">← 前のページ</button><button class="btn" id="next">次のページ →</button></div>
-   <div class="tools" style="justify-content:flex-end;margin-top:4px"><button class="x" id="delPage">このページを削除</button></div>
+   <div class="tools" style="justify-content:space-between;margin-top:4px"><button class="x" id="editCats">区分・物販を編集</button><button class="x" id="delPage">このページを削除</button></div>
    <div class="cum"><h3 id="cumT"></h3><div class="kv" id="kvCum"></div></div>
    <div class="env" id="env"><span class="el" id="envL">実際封入額</span><span class="ev num" id="envV"></span><span class="es" id="envS"></span></div>`;
   updateNums()}
@@ -489,12 +489,12 @@ $('#rep').onclick=e=>{if(e.target.id==='rep')$('#rep').hidden=true};
 
 /* ---------- 設定ガイド ---------- */
 const STEPS=['ようこそ','お店と担当','料金区分','ノート','送信文','確認'];
-let W=null,ws=0;
-function openWiz(step){W=JSON.parse(JSON.stringify(S.set));ws=step||0;$('#wiz').hidden=false;wDraw()}
-function wDraw(){$('#wDots').innerHTML=STEPS.map((x,i)=>`<i class="${i<=ws?'on':''}" title="${x}"></i>`).join('');$('#wE').textContent='';
-  $('#wBack').textContent=ws===0?(S.set.setup?'閉じる':'あとで'):'戻る';$('#wNext').textContent=ws===STEPS.length-1?'使い始める':ws===0?'はじめる':'次へ';
+let W=null,ws=0,WQ=false;
+function openWiz(step,quick){W=JSON.parse(JSON.stringify(S.set));ws=step||0;WQ=!!quick;$('#wiz').hidden=false;wDraw()}
+function wDraw(){$('#wDots').style.visibility=WQ?'hidden':'';$('#wDots').innerHTML=STEPS.map((x,i)=>`<i class="${i<=ws?'on':''}" title="${x}"></i>`).join('');$('#wE').textContent='';
+  $('#wBack').textContent=WQ?'やめる':ws===0?(S.set.setup?'閉じる':'あとで'):'戻る';$('#wNext').textContent=WQ?'保存する':ws===STEPS.length-1?'使い始める':ws===0?'はじめる':'次へ';
   const B=$('#wB');
-  if(ws===0){$('#wT').textContent='ノート集計の設定';$('#wL').textContent='お店に合わせて、店名・料金区分・送信文などを順番に設定します。2〜3分で終わります。あとから「設定ガイドを開く」でいつでも変えられます。';B.innerHTML=''}
+  if(ws===0){$('#wT').textContent='ノート集計の設定';$('#wL').textContent='お店に合わせて、店名・料金区分・送信文などを順番に設定します。2〜3分で終わります。あとからでも、ノートの下の「区分・物販を編集」や、画面下の「店名・料金区分・物販を変える」でいつでも変えられます。';B.innerHTML=''}
   if(ws===1){$('#wT').textContent='お店と担当';$('#wL').textContent='売上報告書と人数報告の送信文に入ります。';
     B.innerHTML=`<div class="fld"><label for="wShop">店名</label><input id="wShop" class="txt" placeholder="例：〇〇店" autocomplete="off" value="${esc(W.shop)}"></div>
      <div class="fld"><label for="wWho">担当（自分の名前）</label><input id="wWho" class="txt" placeholder="例：山田" autocomplete="off" value="${esc(W.who)}"></div>`;
@@ -507,7 +507,7 @@ function wDraw(){$('#wDots').innerHTML=STEPS.map((x,i)=>`<i class="${i<=ws?'on':
   if(ws===4){$('#wT').textContent='人数報告の送信文';$('#wL').textContent='いつも送っている文を貼り付けて、数字が入る場所にカーソルを置き、ボタンで差し込みを入れてください。下に仕上がりの例が出ます。';
     B.innerHTML=`<textarea id="wTpl" class="tpl" rows="6" aria-label="送信文のテンプレート"></textarea><div class="tokens" id="wTok"></div><h3 class="pv">こうなります（例）</h3><pre class="rtext" id="wPrev"></pre>`;
     const ta=$('#wTpl');ta.value=W.tpl;const pv=()=>{$('#wPrev').textContent=fill(W.tpl,EX,W)};tokBar($('#wTok'),ta,v=>{W.tpl=v;pv()});pv()}
-  if(ws===5){$('#wT').textContent='この内容で始めます';$('#wL').textContent='まちがいがあれば「戻る」で直せます。';
+  if(ws===5){$('#wT').textContent='この内容で始めます';$('#wL').textContent='まちがいがあれば「戻る」で直せます。料金区分や物販は、あとからノートの下の「区分・物販を編集」でも変えられます。';
     const cs=W.cats.filter(c=>c.price>0);
     B.innerHTML=`<div class="wsum"><b>店名</b><span>${esc(W.shop||'未設定')}</span><b>担当</b><span>${esc(W.who||'未設定')}</span>
       <b>料金区分</b><span>${cs.map(c=>esc((c.name?c.name+' ':'')+'¥'+fmt(c.price))).join('<br>')}</span>
@@ -530,10 +530,11 @@ function drawCats(){const B=$('#wB');
 $('#wNext').onclick=()=>{
   if(ws===2){if(!W.cats.some(c=>c.price>0)){$('#wE').textContent='料金を1つ以上入れてください';return}if(W.goods.on&&!W.goods.price){$('#wE').textContent='物販の値段を入れるか、物販をオフにしてください';return}}
   if(ws===3&&!(W.lines>0)){$('#wE').textContent='行数を入れてください';return}
-  if(ws<STEPS.length-1){ws++;wDraw();return}
-  W.setup=true;W.cats=W.cats.filter(c=>c.price>0);S.set=W;W=null;save();$('#wiz').hidden=true;drawAll();toast('設定しました')};
-$('#wBack').onclick=()=>{if(ws>0){ws--;wDraw();return}$('#wiz').hidden=true;W=null;if(!S.set.setup){S.set.setup=true;save()}};
+  if(ws<STEPS.length-1&&!WQ){ws++;wDraw();return}
+  W.setup=true;W.cats=W.cats.filter(c=>c.price>0);S.set=W;W=null;save();$('#wiz').hidden=true;drawAll();toast(WQ?'保存しました':'設定しました');WQ=false};
+$('#wBack').onclick=()=>{if(ws>0&&!WQ){ws--;wDraw();return}$('#wiz').hidden=true;W=null;WQ=false;if(!S.set.setup){S.set.setup=true;save()}};
 $('#openWiz').onclick=()=>openWiz(1);
+$('#page').addEventListener('click',e=>{if(e.target.closest('#editCats'))openWiz(2,true)});
 
 /* ---------- 招待文 ---------- */
 const INV='📒 ノート集計アプリのご案内\n\nお疲れ様です！\nノートに書いた入場者を、ページごとに入れるだけで\n累計・売上報告書・人数報告の文まで出せるアプリがあるので共有します。\nよかったら使ってみてください🙌\n\n▼ここから開けます\nhttps://nudisco8899-ux.github.io/note-staff/\n\n【はじめ方】\n① スマホのChromeで上のURLを開く\n② 右上の「⋮」→「ホーム画面に追加」\n　（iPhoneはSafariで開いて、共有ボタン→「ホーム画面に追加」）\n③ 最初に出る設定ガイドで\n　 店名・自分の名前・料金・送信文を入れる\n\n【できること】\n・ノート1ページごとに人数を入れると、そのページの小計と累計が出る\n・ボタン1つで売上報告書（スクショ用）\n・「人数報告」で報告文を作ってコピー → LINEに貼るだけ\n\n※入れた数字はそれぞれのスマホの中だけに保存されます\n※アカウント登録などは不要です\n\nわからないことがあれば気軽に聞いてください！';
