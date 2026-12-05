@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ノート集計（スタッフ用）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Klee+One:wght@600&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 受付ノートの横に置く集計台。1ページずつ、迷わず、大きく。
    IDEA: 30行のノートの束。ページのタブをめくり、各ページの小計と、そこまでの累計が並ぶ。
@@ -173,6 +173,82 @@ input.txt{font:700 19px/1.3 "Zen Kaku Gothic New",sans-serif;text-align:left;pad
 .err{color:var(--red);font-weight:700;font-size:15px;margin:0}
 .sumlist{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;font-size:16px;margin-bottom:10px}
 .sumlist b{color:var(--mute);font-size:14px;font-weight:700}
+/* ===== 新デザイン（unslop 大胆版） =====
+   VOICE: 夜の受付カウンター。落ち着いて、正確に。
+   IDEA: 入力カードを「受付ノートの1ページ」にする。罫線・赤いマージン線・色ペンの区分。
+   PICTURE: ノートのページと、累計の下の茶封筒（実際封入額）。色はこの2つにだけ置く。
+   COLOUR and TYPE: 暖かい墨色の地、生成りの紙、緑・赤・青の色ペン、クラフト封筒。本文Zen Kaku Gothic New、数字Barlow Condensed、手書き風Klee Oneはページ番号と封筒だけ。
+   LAYOUT: 固定ヘッダー → ページのタブ → ノート → 累計 → 封筒 → 締め・設定・履歴。 */
+:root{--bg:light-dark(#ebe6dc,#121110);--panel:light-dark(#f8f5ef,#1b1a18);--raised:light-dark(#e2dcd0,#25231f);--ink:light-dark(#1f1b16,#efe9de);--mute:light-dark(#5e554a,#a59e93);--line:light-dark(rgba(31,27,22,.12),rgba(239,233,222,.10));--line2:light-dark(rgba(31,27,22,.28),rgba(239,233,222,.28));
+ --paper:#f7f2e7;--pink:#1d2433;--pmute:#6a6f7d;--rule:#d3dae6;--margin:#e2a092;--p1500:#1d7a55;--p1200:#c23b2a;--p1000:#2556c4;--pg:#4a4f5c;--ph:#b9b3a6;
+ --kraft:#c9a26a;--kraft-d:#b38a50;--kink:#2b2012}
+body{font-weight:400}
+.hd{padding:8px 16px}.hd h1{font-weight:500;font-size:14px}
+.big{font-weight:600}
+.repbtn{background:none;color:var(--ink);border:1.5px solid var(--line2);font-weight:500;min-height:40px}
+.repbtn:active{background:var(--raised)}
+.wrap{padding:0 16px 80px}
+.tabs{gap:4px;padding:16px 0 0;align-items:flex-end}
+.tab{background:var(--raised);color:var(--mute);border:0;border-radius:10px 10px 0 0;min-width:56px;min-height:44px;font-weight:500}
+.tab[aria-current=true]{background:var(--paper);color:var(--pink);min-height:48px}
+.tab.add{background:none;border:1.5px dashed var(--line2);border-bottom:0;color:var(--mute)}
+.tab .dot{background:#e0a000}
+.sheet{position:relative;background:var(--paper);color:var(--pink);border-radius:0 12px 12px 12px;padding:16px 16px 12px 52px;box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.sheet::before{content:"";position:absolute;top:0;bottom:0;left:36px;width:2px;background:var(--margin)}
+.sh-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding-bottom:12px;border-bottom:2px solid var(--rule)}
+.pno{white-space:nowrap}.pno .pn{font:600 44px/1 "Klee One","Zen Kaku Gothic New",serif}.pno .pt{font:600 17px/1 "Klee One","Zen Kaku Gothic New",serif;margin-left:4px}
+.meter{flex:1;max-width:204px}
+.bars{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:4px 3px}
+.bars i{height:12px;border-radius:2px;background:#ddd6c7}
+.bars i.over{outline:2px solid var(--p1200);outline-offset:-2px}
+.mlab{font-size:13px;color:var(--pmute);text-align:right;margin-top:8px;font-weight:500;white-space:nowrap}
+.mlab.warn{color:#a15c00;font-weight:700}
+.ln{display:grid;grid-template-columns:84px 72px 20px minmax(0,1fr);align-items:center;gap:8px;min-height:60px;border-bottom:1px solid var(--rule)}
+.lp{font-size:24px;color:var(--pen);font-weight:600;line-height:1.1}
+.ln:not([style]) .lp,.ln .lp:not(.num){font:500 16px/1.2 "Zen Kaku Gothic New",sans-serif;color:var(--pink)}
+.lp small{display:block;font-size:12px;color:var(--pmute);font-weight:400}
+.ln input{background:transparent;border:0;border-bottom:2px solid var(--pen);border-radius:0;color:var(--pen);font:600 32px/1 "Barlow Condensed","Zen Kaku Gothic New",sans-serif;text-align:center;min-height:44px;padding:0 4px}
+.ln input::placeholder{color:var(--ph)}
+.ln input:focus-visible{outline:2px solid var(--pink);outline-offset:2px;border-radius:4px}
+.lu{font-size:15px;color:var(--pmute)}
+.la{font-size:22px;text-align:right;color:var(--pink);font-weight:600}.la.zero{color:var(--ph);font-weight:500}
+.ln.adj,.ln.exr{grid-template-columns:max-content auto minmax(0,1fr)}.ln .lp{white-space:nowrap}
+.ln input.wide{text-align:right;border-bottom-color:var(--pg);color:var(--pink);font-size:28px}
+.ln input.wide.red{color:var(--p1200);border-bottom-color:var(--p1200)}
+.lnote{font-size:12px;color:var(--pmute);white-space:nowrap}
+.sheet .seg{border:1.5px solid var(--rule);border-radius:10px}
+.sheet .seg button{color:var(--pmute);font-weight:700;font-size:15px;min-height:44px}
+.sheet .seg .sr[aria-pressed=true]{background:var(--p1200);color:#fff}.sheet .seg .sb[aria-pressed=true]{background:var(--pink);color:var(--paper)}
+.sh-foot{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:16px;align-items:baseline;padding-top:12px;font-size:14px;color:var(--pmute)}
+.sh-foot .num{font-size:22px;color:var(--pink);font-weight:600}.sh-foot .sb2{font-size:28px}
+.nav{margin-top:12px;gap:8px}
+.btn{font-weight:500}
+.cum{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.cum h3{font-size:14px;color:var(--mute);font-weight:500;margin:0 0 8px}
+.kv{gap:4px 12px}.kv .k{font-size:15px}.kv .v{font-size:22px;font-weight:600}.kv .b{font-weight:700}.kv .vb{font-size:26px}
+.kvsep{grid-column:1/-1;height:1px;background:var(--line);margin:8px 0 4px}.kv .v.tot{font-size:clamp(34px,10vw,42px)}
+.pd{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:2px}
+.env{position:relative;margin-top:16px;background:var(--kraft);color:var(--kink);border-radius:8px;padding:44px 20px 16px;display:grid;gap:4px;overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.env::before{content:"";position:absolute;left:0;right:0;top:0;height:32px;background:var(--kraft-d);clip-path:polygon(0 0,100% 0,50% 100%)}
+.el{font:600 17px/1.3 "Klee One","Zen Kaku Gothic New",serif}
+.ev{font-size:clamp(44px,14vw,60px);line-height:1;text-align:right;font-weight:600}
+.es{font-size:14px;text-align:right;color:rgba(43,32,18,.75)}
+section{border-radius:16px;padding:16px;margin-top:16px}
+h2.s{font-weight:700;font-size:18px}
+.tools .btn{flex:1 1 0;white-space:nowrap;font-size:16px}
+.btn.wide{font-size:18px}
+.penc{background:var(--kraft)!important;color:var(--kink)!important}.penc .sub{color:rgba(43,32,18,.75)!important}
+@media(max-width:380px){.sheet{padding-left:44px}.sheet::before{left:30px}.ln{grid-template-columns:72px 64px 18px minmax(0,1fr);gap:6px}.lp{font-size:21px}.ln input{font-size:28px}.la{font-size:19px}.meter{max-width:170px}.ln.adj .lp,.ln.exr .lp{font-size:15px}}
+.ln.crow{grid-template-columns:minmax(0,1fr) 48px 64px 48px;gap:8px}
+.ln.crow .lp{display:grid;gap:2px}
+.ln.crow .lp .cn{display:block;font:500 13px/1.2 "Zen Kaku Gothic New",sans-serif;color:var(--pen)}
+.ln.crow .lp .num:not(.la){font-size:24px;font-weight:600;color:var(--pen)}
+.ln.crow .lp .la{font-size:16px;text-align:left;font-weight:500;color:var(--pink)}.ln.crow .lp .la.zero{color:var(--ph)}
+.st{width:48px;height:48px;border-radius:12px;border:1.5px solid var(--pen);background:transparent;color:var(--pen);font:600 28px/1 "Barlow Condensed","Zen Kaku Gothic New",sans-serif;cursor:pointer;touch-action:manipulation;transition:background-color .12s cubic-bezier(.22,1,.36,1),transform .12s cubic-bezier(.22,1,.36,1)}
+.st:active{background:color-mix(in srgb,var(--pen) 16%,transparent);transform:scale(.97)}
+.st:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+@media(max-width:380px){.ln.crow{grid-template-columns:minmax(0,1fr) 44px 56px 44px;gap:6px}.st{width:44px;height:44px}.ln.crow .lp .num:not(.la){font-size:21px}}
+
 </style>
 </head>
 <body>
@@ -184,7 +260,7 @@ input.txt{font:700 19px/1.3 "Zen Kaku Gothic New",sans-serif;text-align:left;pad
 
 <div class="wrap">
   <div class="tabs" id="tabs" role="tablist" aria-label="ページ"></div>
-  <div class="card" id="page"></div>
+  <div id="page"></div>
 
   <section>
     <h2 class="s">売上報告書</h2>
@@ -249,7 +325,7 @@ input.txt{font:700 19px/1.3 "Zen Kaku Gothic New",sans-serif;text-align:left;pad
 <script>
 {
 const KEY='note-staff-v2';
-const PAL=['#19c39a','#ff6a4d','#3d9bff','#e0a800','#a66cff','#8a9099'];
+const PAL=['#1d7a55','#c23b2a','#2556c4','#a15c00','#7a4f2a','#4a4f5c'];
 const TPL_DEF='【{時}時時点】{店名}\nトータル入場数：{入場数}名\n現在の店内人数：{店内}名　{満}\n宜しくお願いします。';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -290,38 +366,41 @@ function drawTabs(){const ps=D().pages;
   const cur=$('#tabs [aria-current=true]');if(cur)cur.scrollIntoView({block:'nearest',inline:'nearest'})}
 function drawPage(){const k=D().cur,p=D().pages[k],g=S.set.goods;
   $('#page').innerHTML=`
-   <div class="ph"><h2>${k+1}ページ目</h2><span class="badge" id="bL"></span></div>
-   ${CATS().map((c,i)=>`<div class="in" style="--c:${colOf(c.id)}"><span class="num p">${c.name?`<small>${esc(c.name)}</small>`:''}${fmt(c.price)}×</span><input data-cid="${c.id}" inputmode="numeric" placeholder="0" value="${p.c[c.id]||''}" aria-label="${esc(catLabel(c))}の人数"><span class="u">人</span><span class="num amt" id="pa${i}"></span></div>`).join('')}
-   ${g.on?`<div class="in small"><span class="p">${esc(g.name||'物販')}</span><input data-f="g" inputmode="numeric" placeholder="0" value="${p.g||''}" aria-label="${esc(g.name||'物販')}の数（1つ${g.price}円）"><span class="u">個</span><span class="num amt" id="pag"></span></div>`:''}
-   <div class="adj"><span class="t">使途不明金</span><div class="seg" role="group" aria-label="赤でマイナス、黒でプラス"><button class="sr" data-red="1" aria-pressed="${p.red!==false}">赤 −</button><button class="sb" data-red="0" aria-pressed="${p.red===false}">黒 ＋</button></div><input data-f="a" inputmode="numeric" placeholder="0" value="${p.a||''}" aria-label="使途不明金の金額" class="${p.red!==false?'red':''}"></div>
-   <div class="adj ex"><span class="t">備品購入</span><span class="hint" style="margin:0">−</span><input data-f="ex" inputmode="numeric" placeholder="0" value="${p.ex||''}" aria-label="備品購入の金額"></div>
-   <div class="box pg"><h3>このページ</h3><div class="kv" id="kvPage"></div></div>
-   <div class="box cum"><h3 id="cumT"></h3><div class="kv" id="kvCum"></div></div>
+   <div class="sheet">
+    <div class="sh-head"><div class="pno"><span class="pn">${k+1}</span><span class="pt">ページ目</span></div>
+     <div class="meter"><div class="bars" id="bars" aria-hidden="true"></div><div class="mlab" id="mlab"></div></div></div>
+    ${CATS().map((c,i)=>`<div class="ln crow" style="--pen:${colOf(c.id)}"><span class="lp"><span class="num">${c.name?`<small class="cn">${esc(c.name)}</small>`:''}¥${fmt(c.price)}</span><span class="la num" id="pa${i}"></span></span><button class="st" data-st="-1" data-cid="${c.id}" aria-label="${esc(catLabel(c))}を1人減らす">−</button><input data-cid="${c.id}" inputmode="numeric" placeholder="0" value="${p.c[c.id]||''}" aria-label="${esc(catLabel(c))}の人数"><button class="st" data-st="1" data-cid="${c.id}" aria-label="${esc(catLabel(c))}を1人増やす">＋</button></div>`).join('')}
+    ${g.on?`<label class="ln" style="--pen:var(--pg)"><span class="lp">${esc(g.name||'物販')}<small>¥${fmt(g.price)}</small></span><input data-f="g" inputmode="numeric" placeholder="0" value="${p.g||''}" aria-label="${esc(g.name||'物販')}の数"><span class="lu">個</span><span class="la num" id="pag"></span></label>`:''}
+    <div class="ln adj"><span class="lp">使途不明金</span><div class="seg" role="group" aria-label="赤でマイナス、黒でプラス"><button class="sr" data-red="1" aria-pressed="${p.red!==false}">赤 −</button><button class="sb" data-red="0" aria-pressed="${p.red===false}">黒 ＋</button></div><input data-f="a" inputmode="numeric" placeholder="0" value="${p.a||''}" aria-label="使途不明金の金額" class="wide ${p.red!==false?'red':''}"></div>
+    <label class="ln exr"><span class="lp">備品購入</span><span class="lnote">封入額から引く</span><input data-f="ex" class="wide" inputmode="numeric" placeholder="0" value="${p.ex||''}" aria-label="備品購入の金額"></label>
+    <div class="sh-foot" id="shFoot"></div>
+   </div>
    <div class="nav"><button class="btn ghost" id="prev">← 前のページ</button><button class="btn" id="next">次のページ →</button></div>
-   <div class="tools" style="justify-content:flex-end"><button class="x" id="delPage">このページを削除</button></div>`;
+   <div class="tools" style="justify-content:flex-end;margin-top:4px"><button class="x" id="delPage">このページを削除</button></div>
+   <div class="cum"><h3 id="cumT"></h3><div class="kv" id="kvCum"></div></div>
+   <div class="env" id="env"><span class="el" id="envL">実際封入額</span><span class="ev num" id="envV"></span><span class="es" id="envS"></span></div>`;
   updateNums()}
-function kvRows(rows){return rows.map(r=>`<span class="k${r.b?' b':''}">${esc(r.k)}</span><span class="num n">${r.n||''}</span><span class="num v${r.b?' vb':''}${r.neg?' neg':''}">${r.v}</span>`).join('')}
-function updateNums(){const ps=D().pages,k=D().cur,p=ps[k],r=pcalc(p),t=sumUpTo(ps,k),all=sumUpTo(ps,ps.length-1),g=S.set.goods;
-  CATS().forEach((c,i)=>{const e=$('#pa'+i);if(!e)return;e.textContent='= '+fmt(r.amt[i]);e.classList.toggle('zero',!r.amt[i])});
-  const eg=$('#pag');if(eg){eg.textContent='= '+fmt(r.goods);eg.classList.toggle('zero',!r.goods)}
-  const b=$('#bL'),last=k===ps.length-1;
-  if(!S.set.check){b.className='badge';b.textContent=r.ppl+'人'}
-  else if(last){b.className='badge';b.textContent=r.ppl+'人（最終ページ）'}
-  else{b.className='badge '+(r.ppl===L()?'ok':'ng');b.textContent=r.ppl+' / '+L()+'人'+(r.ppl===L()?'':' 要確認')}
-  const rows=[{k:'人数',v:r.ppl+'人'},{k:'入場料',v:yen(r.rev)}];
-  if(r.goods)rows.push({k:g.name||'物販',n:p.g+'個',v:yen(r.goods)});
-  if(r.adj)rows.push({k:'使途不明金',v:(r.adj<0?'−':'＋')+'¥'+fmt(Math.abs(r.adj)),neg:r.adj<0});
-  rows.push({k:'小計',v:yen(r.gross),b:1});
-  if(r.ex)rows.push({k:'備品購入',v:'−¥'+fmt(r.ex),neg:1});
-  $('#kvPage').innerHTML=kvRows(rows);
-  $('#cumT').textContent=k===0?'累計（1ページ目まで）':`累計（1〜${k+1}ページ目）`;
-  const cr=CATS().map(c=>({k:catLabel(c),n:(t.c[c.id]||0)+'人',v:yen(c.price*(t.c[c.id]||0))}));
+function kvRows(rows){return rows.map(r=>r.sep?'<i class="kvsep"></i>':`<span class="k${r.b?' b':''}">${r.kh||esc(r.k)}</span><span class="num n">${r.n||''}</span><span class="num v${r.b?' vb':''}${r.neg?' neg':''}${r.tot?' tot':''}">${r.v}</span>`).join('')}
+function updateNums(){const ps=D().pages,k=D().cur,p=ps[k],r=pcalc(p),t=sumUpTo(ps,k),g=S.set.goods,all=sumUpTo(ps,ps.length-1);
+  CATS().forEach((c,i)=>{const e=$('#pa'+i);if(!e)return;e.textContent='= ¥'+fmt(r.amt[i]);e.classList.toggle('zero',!r.amt[i])});
+  const eg=$('#pag');if(eg){eg.textContent='¥'+fmt(r.goods);eg.classList.toggle('zero',!r.goods)}
+  const last=k===ps.length-1,LL=L(),chk=S.set.check&&!last;
+  const cols=[];CATS().forEach(c=>{for(let n=0;n<(p.c[c.id]||0)&&cols.length<300;n++)cols.push(colOf(c.id))});
+  const nb=Math.max(LL,cols.length);
+  $('#bars').style.gridTemplateColumns=`repeat(${Math.min(15,Math.max(LL,1))},minmax(0,1fr))`;
+  $('#bars').innerHTML=Array.from({length:nb},(_,i)=>`<i${i>=LL?' class="over"':''}${i<cols.length?` style="background:${cols[i]}"`:''}></i>`).join('');
+  const ml=$('#mlab');ml.className='mlab'+(chk&&r.ppl!==LL?' warn':'');
+  ml.textContent=!S.set.check?`${r.ppl}人`:last?`${r.ppl}人・最終ページ`:r.ppl===LL?`${LL} / ${LL}行 ぴったり`:r.ppl<LL?`${r.ppl} / ${LL}行・あと${LL-r.ppl}行`:`${r.ppl} / ${LL}行・${r.ppl-LL}人多い`;
+  $('#shFoot').innerHTML=`<span>このページ</span><span class="num">${r.ppl}人</span><span class="num sb2">${yen(r.gross)}</span>`;
+  $('#cumT').textContent=k===0?'累計　1ページ目まで':`累計　1〜${k+1}ページ目`;
+  const cr=CATS().map(c=>({kh:`<i class="pd" style="background:${colOf(c.id)}"></i>${esc(catLabel(c))}`,n:(t.c[c.id]||0)+'人',v:yen(c.price*(t.c[c.id]||0))}));
   cr.push({k:'人数',v:t.ppl+'人',b:1});
   if(t.goods)cr.push({k:g.name||'物販',n:t.g+'個',v:yen(t.goods)});
   if(t.adj)cr.push({k:'使途不明金',v:(t.adj<0?'−':'＋')+'¥'+fmt(Math.abs(t.adj)),neg:t.adj<0});
-  cr.push({k:'総合計',v:yen(t.gross),b:1});
-  if(t.ex){cr.push({k:'備品購入',v:'−¥'+fmt(t.ex),neg:1});cr.push({k:'実際封入額',v:yen(t.net),b:1})}
+  cr.push({sep:1});cr.push({k:'総合計',v:yen(t.gross),b:1,tot:1});
   $('#kvCum').innerHTML=kvRows(cr);
+  $('#envL').textContent=k===0?'実際封入額（1ページ目まで）':`実際封入額（1〜${k+1}ページ目）`;
+  $('#envV').textContent=yen(t.net);$('#envS').textContent=t.ex?`総合計 ${yen(t.gross)} − 備品 ${yen(t.ex)}`:'備品購入なし';
   $('#hP').textContent=fmt(all.ppl);$('#hG').textContent=yen(all.gross);
   $('#prev').disabled=k===0;$('#next').textContent=last?'＋ 次のページ':'次のページ →';
   document.querySelectorAll('#tabs .tab[data-go]').forEach((el,i)=>{if(!!el.querySelector('.dot')!==warnL(ps,i))drawTabs()})}
@@ -340,6 +419,7 @@ $('#page').addEventListener('change',e=>{const el=e.target;if(el.tagName==='INPU
 $('#page').addEventListener('focusin',e=>{if(e.target.tagName==='INPUT')e.target.select()});
 $('#page').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.tagName!=='INPUT')return;e.preventDefault();const ins=[...$('#page').querySelectorAll('input')];const i=ins.indexOf(e.target);if(ins[i+1])ins[i+1].focus();else e.target.blur()});
 $('#page').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;const p=D().pages[D().cur];
+  if(t.dataset.st!=null){const id=t.dataset.cid;const v=Math.max(0,(p.c[id]||0)+(+t.dataset.st));p.c[id]=v;const inp=[...$('#page').querySelectorAll('input[data-cid]')].find(x=>x.dataset.cid===id);if(inp)inp.value=v?String(v):'';save();updateNums();try{navigator.vibrate&&navigator.vibrate(10)}catch(_){}return}
   if(t.dataset.red!=null){p.red=t.dataset.red==='1';save();t.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));t.closest('.adj').querySelector('input').classList.toggle('red',p.red);updateNums();return}
   if(t.id==='prev'){go(D().cur-1);return}
   if(t.id==='next'){if(D().cur===D().pages.length-1)addPage();else go(D().cur+1);return}
