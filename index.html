@@ -21,7 +21,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Zen Kaku Goth
 header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 .hd{max-width:640px;margin:0 auto;padding:8px 12px;display:grid;grid-template-columns:1fr auto;gap:0 10px;align-items:end}
 .hd h1{margin:0;font-size:14px;color:var(--mute);font-weight:700;white-space:nowrap}
-.hd .sync{font-size:11px;color:var(--mute);font-weight:500;margin-left:4px}
+
 .repbtn{font:inherit;font-weight:900;font-size:15px;min-height:40px;padding:0 14px;border-radius:999px;border:0;background:#06c755;color:#fff;cursor:pointer}
 .repbtn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .hd>div{white-space:nowrap}
@@ -38,30 +38,29 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px so
 section,.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:10px}
 .ph{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
 .ph h2{margin:0;font-size:22px;font-weight:900}
-.badge{font-size:15px;font-weight:700;padding:4px 10px;border-radius:999px;border:1.5px solid var(--line);white-space:nowrap}
-.badge.ok{border-color:var(--c1500);color:light-dark(#0b7a5f,#5fe0bd)}
-.badge.ng{border-color:var(--warn);color:var(--warn);background:light-dark(#fff7e6,#2a2210)}
-.in{display:grid;grid-template-columns:max-content 84px max-content minmax(0,1fr);gap:8px;align-items:center;padding:7px 0;border-bottom:1px dashed var(--line)}
-.in .p{font-size:26px;padding-left:10px;border-left:6px solid var(--c)}
-.in .u{font-size:17px}
-.in .amt{font-size:24px;text-align:right}
-.in .amt.zero{color:var(--mute);font-weight:600}
-.in.small .p{font-size:17px;font-family:inherit;font-weight:700;border-left-color:var(--line)}
+
+
+
+
+
+
+
+
 input{font:700 28px/1 "Barlow Condensed","Zen Kaku Gothic New",sans-serif;width:100%;min-height:50px;text-align:center;border-radius:12px;border:2px solid var(--c,var(--line));background:var(--bg);color:var(--ink);padding:4px 6px}
 input:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
 input::placeholder{color:var(--mute);font-weight:600}
 input[type=date]{font:700 20px/1 "Zen Kaku Gothic New",sans-serif;text-align:left;padding:8px 12px}
-.adj{display:grid;grid-template-columns:max-content max-content minmax(0,1fr);gap:8px;align-items:center;padding:7px 0;border-bottom:1px dashed var(--line)}
-.adj .t{font-size:17px;font-weight:700;white-space:nowrap}
+
+
 .seg{display:flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
 .seg button{font:inherit;font-weight:900;font-size:15px;min-height:46px;min-width:46px;padding:0 8px;border:0;background:none;color:var(--mute);cursor:pointer;white-space:nowrap}
 .seg .sr[aria-pressed=true]{background:#d63b22;color:#fff}.seg .sb[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.adj input{text-align:right;padding-right:12px}
-.adj input.red{color:var(--red);border-color:var(--red)}
-.ex input{text-align:right;padding-right:12px;color:var(--red)}
-.box{border-radius:12px;padding:10px 12px;margin-top:10px}
-.box h3{margin:0 0 4px;font-size:15px;color:var(--mute);font-weight:700}
-.pg{background:light-dark(#f6f3ee,#17161a)}
+
+
+
+
+
+
 .cum{border:2px solid var(--ink)}
 .kv{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:2px 12px;align-items:baseline}
 .kv .k{font-size:15px}.kv .n{font-size:17px;color:var(--mute);text-align:right}.kv .v{font-size:22px;text-align:right}
@@ -145,7 +144,7 @@ input.txt{font:700 19px/1.3 "Zen Kaku Gothic New",sans-serif;text-align:left;pad
 .rsum .b{font-weight:900}.rsum .vb{font-size:30px}
 .oclose{display:block;max-width:480px;width:100%;margin:0 auto;min-height:52px}
 .foot{font-size:13px;color:var(--mute);margin-top:16px;text-align:center}
-@media(max-width:380px){.in{grid-template-columns:max-content 70px max-content minmax(0,1fr)}.in .p{font-size:22px}.in .amt{font-size:21px}input{font-size:25px}.rtab td{font-size:16px;padding:5px 2px}.rtab th{padding:4px 2px}}
+@media(max-width:380px){.in{grid-template-columns:max-content 70px max-content minmax(0,1fr)}input{font-size:25px}.rtab td{font-size:16px;padding:5px 2px}.rtab th{padding:4px 2px}}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 </style>
 <style>
@@ -249,6 +248,63 @@ h2.s{font-weight:700;font-size:18px}
 .st:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
 @media(max-width:380px){.ln.crow{grid-template-columns:minmax(0,1fr) 44px 56px 44px;gap:6px}.st{width:44px;height:44px}.ln.crow .lp .num:not(.la){font-size:21px}}
 
+
+/* ===== unslop polish: 4px grid, quiet chrome, JP type ===== */
+:root{--ph:#766e61;--ctl:10px;--t-fast:.12s cubic-bezier(.22,1,.36,1)}
+html{line-break:strict}
+body{line-height:1.6}
+h1,h2,h3{text-wrap:balance}
+/* spacing */
+.hd{padding:8px 16px;gap:0 12px}
+.tab{padding:0 12px}
+.tools,.tokens,.nav{gap:8px}
+.hitem{padding:12px 0}
+.rp{padding:8px 0;gap:12px}
+.hstep,.rin{gap:8px}
+.mcard{padding:24px}
+.mcard h3{margin-bottom:8px}
+.toast{padding:8px 8px 8px 16px;gap:12px;bottom:16px}
+.fld{gap:4px;margin-bottom:12px}
+.wz{gap:12px;padding:16px 16px 24px}
+.wbody{gap:12px}
+.cat{padding:8px;gap:8px}
+.wsum{padding:12px 16px}
+.hint{margin:4px 0 0}
+.tools{margin-top:12px}
+/* weight: 400 / 500 / 700 only */
+h2.s,.ph h2,.wz h2{font-weight:700}
+.repbtn{font-weight:500}
+.seg button,.kv .b{font-weight:700}
+.wz h2{font-size:26px}
+/* controls share one radius */
+.repbtn,.tok,.btn,.x,.tab,.st,.seg,.sheet .seg,.cat,.tpl,.rtext,.wsum{border-radius:var(--ctl)}
+.btn,input{border-radius:var(--ctl)}
+.tab{border-radius:var(--ctl) var(--ctl) 0 0}
+.sheet{border-radius:0 12px 12px 12px}
+.mcard{border-radius:16px}
+/* colour only where it means something: the three pens and the envelope */
+.tok{border:1.5px solid var(--line2);color:var(--ink);min-height:44px;padding:0 12px;font-weight:500}
+.tab .dot{background:var(--warn)}
+.toast button{background:none;color:var(--bg);text-decoration:underline;padding:0 12px;font-weight:500}
+/* small text floor 13px */
+.lnote,.lp small,.mlab,.ln.crow .lp .cn{font-size:13px}
+.rtab th{font-size:13px}
+.cat .ops button{font-size:13px}
+/* states */
+.btn,.tab,.tok,.repbtn,.x{transition:background-color var(--t-fast),color var(--t-fast),border-color var(--t-fast),opacity var(--t-fast)}
+.btn:active,.tok:active,.tab:active{transform:scale(.98)}
+@media(hover:hover){.btn:not(:disabled):hover{opacity:.88}.btn.ghost:hover,.repbtn:hover,.tok:hover{background:var(--raised);opacity:1}.tab:not([aria-current=true]):hover{color:var(--ink)}.x:hover{color:var(--ink)}}
+.btn:focus-visible,.tok:focus-visible,.tab:focus-visible,.repbtn:focus-visible,.x:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+/* wizard step 1: show the page it sets up */
+.wprev{position:relative;background:var(--paper);color:var(--pink);border-radius:12px;padding:16px 16px 12px 52px;margin-top:8px}
+.wprev::before{content:"";position:absolute;top:0;bottom:0;left:36px;width:2px;background:var(--margin)}
+.wprev .cap{font-size:13px;color:var(--pmute);margin:0 0 8px}
+.wprev .wr{display:grid;grid-template-columns:minmax(0,1fr) 56px 88px;gap:8px;align-items:baseline;min-height:48px;border-bottom:1px solid var(--rule);color:var(--pen)}
+.wprev .wr .num:first-child{font-size:24px;font-weight:600}
+.wprev .wr .n,.wprev .wr .a{text-align:right;font-size:22px;font-weight:600;color:var(--pink)}
+.wprev .wr.t{border:0;padding-top:8px;color:var(--pmute);font-size:14px}
+.wprev .wr.t .n,.wprev .wr.t .a{font-size:24px}
+@media(prefers-reduced-motion:reduce){.btn,.tab,.tok,.repbtn,.x{transition:none}}
 .cat.gcat{grid-template-columns:minmax(0,1fr) 96px 44px}
 </style>
 </head>
@@ -501,7 +557,11 @@ function openWiz(step,quick){W=JSON.parse(JSON.stringify(S.set));ws=step||0;WQ=!
 function wDraw(){$('#wDots').style.visibility=WQ?'hidden':'';$('#wDots').innerHTML=STEPS.map((x,i)=>`<i class="${i<=ws?'on':''}" title="${x}"></i>`).join('');$('#wE').textContent='';
   $('#wBack').textContent=WQ?'やめる':ws===0?(S.set.setup?'閉じる':'あとで'):'戻る';$('#wNext').textContent=WQ?'保存する':ws===STEPS.length-1?'使い始める':ws===0?'はじめる':'次へ';
   const B=$('#wB');
-  if(ws===0){$('#wT').textContent='ノート集計の設定';$('#wL').textContent='お店に合わせて、店名・料金区分・送信文などを順番に設定します。2〜3分で終わります。あとからでも、ノートの下の「区分・物販を編集」や、画面下の「店名・料金区分・物販を変える」でいつでも変えられます。';B.innerHTML=''}
+  if(ws===0){$('#wT').textContent='ノート集計の設定';$('#wL').textContent='お店に合わせて、店名・料金区分・送信文などを順番に設定します。2〜3分で終わります。あとからでも、ノートの下の「区分・物販を編集」や、画面下の「店名・料金区分・物販を変える」でいつでも変えられます。';B.innerHTML=`<div class="wprev" aria-label="入力のイメージ"><p class="cap">入力のイメージ（例）</p>
+<div class="wr" style="--pen:#1d7a55"><span class="num">¥1,500</span><span class="num n">12人</span><span class="num a">¥18,000</span></div>
+<div class="wr" style="--pen:#c23b2a"><span class="num">¥1,200</span><span class="num n">8人</span><span class="num a">¥9,600</span></div>
+<div class="wr" style="--pen:#2556c4"><span class="num">¥1,000</span><span class="num n">5人</span><span class="num a">¥5,000</span></div>
+<div class="wr t"><span>このページ</span><span class="num n">25人</span><span class="num a">¥32,600</span></div></div></div>`}
   if(ws===1){$('#wT').textContent='お店と担当';$('#wL').textContent='売上報告書と人数報告の送信文に入ります。';
     B.innerHTML=`<div class="fld"><label for="wShop">店名</label><input id="wShop" class="txt" placeholder="例：〇〇店" autocomplete="off" value="${esc(W.shop)}"></div>
      <div class="fld"><label for="wWho">担当（自分の名前）</label><input id="wWho" class="txt" placeholder="例：山田" autocomplete="off" value="${esc(W.who)}"></div>`;
