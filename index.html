@@ -21,7 +21,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Zen Kaku Goth
 header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 .hd{max-width:640px;margin:0 auto;padding:8px 12px;display:grid;grid-template-columns:1fr auto;gap:0 10px;align-items:end}
 .hd h1{margin:0;font-size:14px;color:var(--mute);font-weight:700;white-space:nowrap}
-
+.hd .sync{font-size:11px;color:var(--mute);font-weight:500;margin-left:4px}
 .repbtn{font:inherit;font-weight:900;font-size:15px;min-height:40px;padding:0 14px;border-radius:999px;border:0;background:#06c755;color:#fff;cursor:pointer}
 .repbtn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .hd>div{white-space:nowrap}
@@ -38,29 +38,30 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px so
 section,.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:10px}
 .ph{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
 .ph h2{margin:0;font-size:22px;font-weight:900}
-
-
-
-
-
-
-
-
+.badge{font-size:15px;font-weight:700;padding:4px 10px;border-radius:999px;border:1.5px solid var(--line);white-space:nowrap}
+.badge.ok{border-color:var(--c1500);color:light-dark(#0b7a5f,#5fe0bd)}
+.badge.ng{border-color:var(--warn);color:var(--warn);background:light-dark(#fff7e6,#2a2210)}
+.in{display:grid;grid-template-columns:max-content 84px max-content minmax(0,1fr);gap:8px;align-items:center;padding:7px 0;border-bottom:1px dashed var(--line)}
+.in .p{font-size:26px;padding-left:10px;border-left:6px solid var(--c)}
+.in .u{font-size:17px}
+.in .amt{font-size:24px;text-align:right}
+.in .amt.zero{color:var(--mute);font-weight:600}
+.in.small .p{font-size:17px;font-family:inherit;font-weight:700;border-left-color:var(--line)}
 input{font:700 28px/1 "Barlow Condensed","Zen Kaku Gothic New",sans-serif;width:100%;min-height:50px;text-align:center;border-radius:12px;border:2px solid var(--c,var(--line));background:var(--bg);color:var(--ink);padding:4px 6px}
 input:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
 input::placeholder{color:var(--mute);font-weight:600}
 input[type=date]{font:700 20px/1 "Zen Kaku Gothic New",sans-serif;text-align:left;padding:8px 12px}
-
-
+.adj{display:grid;grid-template-columns:max-content max-content minmax(0,1fr);gap:8px;align-items:center;padding:7px 0;border-bottom:1px dashed var(--line)}
+.adj .t{font-size:17px;font-weight:700;white-space:nowrap}
 .seg{display:flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
 .seg button{font:inherit;font-weight:900;font-size:15px;min-height:46px;min-width:46px;padding:0 8px;border:0;background:none;color:var(--mute);cursor:pointer;white-space:nowrap}
 .seg .sr[aria-pressed=true]{background:#d63b22;color:#fff}.seg .sb[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-
-
-
-
-
-
+.adj input{text-align:right;padding-right:12px}
+.adj input.red{color:var(--red);border-color:var(--red)}
+.ex input{text-align:right;padding-right:12px;color:var(--red)}
+.box{border-radius:12px;padding:10px 12px;margin-top:10px}
+.box h3{margin:0 0 4px;font-size:15px;color:var(--mute);font-weight:700}
+.pg{background:light-dark(#f6f3ee,#17161a)}
 .cum{border:2px solid var(--ink)}
 .kv{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:2px 12px;align-items:baseline}
 .kv .k{font-size:15px}.kv .n{font-size:17px;color:var(--mute);text-align:right}.kv .v{font-size:22px;text-align:right}
@@ -144,7 +145,7 @@ input.txt{font:700 19px/1.3 "Zen Kaku Gothic New",sans-serif;text-align:left;pad
 .rsum .b{font-weight:900}.rsum .vb{font-size:30px}
 .oclose{display:block;max-width:480px;width:100%;margin:0 auto;min-height:52px}
 .foot{font-size:13px;color:var(--mute);margin-top:16px;text-align:center}
-@media(max-width:380px){.in{grid-template-columns:max-content 70px max-content minmax(0,1fr)}input{font-size:25px}.rtab td{font-size:16px;padding:5px 2px}.rtab th{padding:4px 2px}}
+@media(max-width:380px){.in{grid-template-columns:max-content 70px max-content minmax(0,1fr)}.in .p{font-size:22px}.in .amt{font-size:21px}input{font-size:25px}.rtab td{font-size:16px;padding:5px 2px}.rtab th{padding:4px 2px}}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 </style>
 <style>
@@ -248,63 +249,7 @@ h2.s{font-weight:700;font-size:18px}
 .st:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
 @media(max-width:380px){.ln.crow{grid-template-columns:minmax(0,1fr) 44px 56px 44px;gap:6px}.st{width:44px;height:44px}.ln.crow .lp .num:not(.la){font-size:21px}}
 
-
-/* ===== unslop polish: 4px grid, quiet chrome, JP type ===== */
-:root{--ph:#766e61;--ctl:10px;--t-fast:.12s cubic-bezier(.22,1,.36,1)}
-html{line-break:strict}
-body{line-height:1.6}
-h1,h2,h3{text-wrap:balance}
-/* spacing */
-.hd{padding:8px 16px;gap:0 12px}
-.tab{padding:0 12px}
-.tools,.tokens,.nav{gap:8px}
-.hitem{padding:12px 0}
-.rp{padding:8px 0;gap:12px}
-.hstep,.rin{gap:8px}
-.mcard{padding:24px}
-.mcard h3{margin-bottom:8px}
-.toast{padding:8px 8px 8px 16px;gap:12px;bottom:16px}
-.fld{gap:4px;margin-bottom:12px}
-.wz{gap:12px;padding:16px 16px 24px}
-.wbody{gap:12px}
-.cat{padding:8px;gap:8px}
-.wsum{padding:12px 16px}
-.hint{margin:4px 0 0}
-.tools{margin-top:12px}
-/* weight: 400 / 500 / 700 only */
-h2.s,.ph h2,.wz h2{font-weight:700}
-.repbtn{font-weight:500}
-.seg button,.kv .b{font-weight:700}
-.wz h2{font-size:26px}
-/* controls share one radius */
-.repbtn,.tok,.btn,.x,.tab,.st,.seg,.sheet .seg,.cat,.tpl,.rtext,.wsum{border-radius:var(--ctl)}
-.btn,input{border-radius:var(--ctl)}
-.tab{border-radius:var(--ctl) var(--ctl) 0 0}
-.sheet{border-radius:0 12px 12px 12px}
-.mcard{border-radius:16px}
-/* colour only where it means something: the three pens and the envelope */
-.tok{border:1.5px solid var(--line2);color:var(--ink);min-height:44px;padding:0 12px;font-weight:500}
-.tab .dot{background:var(--warn)}
-.toast button{background:none;color:var(--bg);text-decoration:underline;padding:0 12px;font-weight:500}
-/* small text floor 13px */
-.lnote,.lp small,.mlab,.ln.crow .lp .cn{font-size:13px}
-.rtab th{font-size:13px}
-.cat .ops button{font-size:13px}
-/* states */
-.btn,.tab,.tok,.repbtn,.x{transition:background-color var(--t-fast),color var(--t-fast),border-color var(--t-fast),opacity var(--t-fast)}
-.btn:active,.tok:active,.tab:active{transform:scale(.98)}
-@media(hover:hover){.btn:not(:disabled):hover{opacity:.88}.btn.ghost:hover,.repbtn:hover,.tok:hover{background:var(--raised);opacity:1}.tab:not([aria-current=true]):hover{color:var(--ink)}.x:hover{color:var(--ink)}}
-.btn:focus-visible,.tok:focus-visible,.tab:focus-visible,.repbtn:focus-visible,.x:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-/* wizard step 1: show the page it sets up */
-.wprev{position:relative;background:var(--paper);color:var(--pink);border-radius:12px;padding:16px 16px 12px 52px;margin-top:8px}
-.wprev::before{content:"";position:absolute;top:0;bottom:0;left:36px;width:2px;background:var(--margin)}
-.wprev .cap{font-size:13px;color:var(--pmute);margin:0 0 8px}
-.wprev .wr{display:grid;grid-template-columns:minmax(0,1fr) 56px 88px;gap:8px;align-items:baseline;min-height:48px;border-bottom:1px solid var(--rule);color:var(--pen)}
-.wprev .wr .num:first-child{font-size:24px;font-weight:600}
-.wprev .wr .n,.wprev .wr .a{text-align:right;font-size:22px;font-weight:600;color:var(--pink)}
-.wprev .wr.t{border:0;padding-top:8px;color:var(--pmute);font-size:14px}
-.wprev .wr.t .n,.wprev .wr.t .a{font-size:24px}
-@media(prefers-reduced-motion:reduce){.btn,.tab,.tok,.repbtn,.x{transition:none}}
+.cat.gcat{grid-template-columns:minmax(0,1fr) 96px 44px}
 </style>
 </head>
 <body>
@@ -394,23 +339,29 @@ const okDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(String(s));
 const jdate=s=>{const [y,m,d]=String(s).split('-').map(Number);const w='日月火水木金土'[new Date(y,m-1,d).getDay()];return `${m}月${d}日（${w}）`};
 const avg=(g,n)=>n?Math.round(g/n):0;
 const uid=()=>Math.random().toString(36).slice(2,8);
-const newPage=()=>({c:{},g:0,a:0,red:true,ex:0});
+const newPage=()=>({c:{},gs:{},a:0,red:true,ex:0});
 const blankDraft=()=>({date:today(),pages:[newPage()],cur:0});
-const defSet=()=>({setup:false,shop:'',who:'',cats:[{id:uid(),name:'',price:1500},{id:uid(),name:'',price:1200},{id:uid(),name:'',price:1000}],goods:{on:true,name:'ジュース',price:200},lines:30,check:true,tpl:TPL_DEF,repEm:'',repIn:null});
+const defSet=()=>({setup:false,shop:'',who:'',cats:[{id:uid(),name:'',price:1500},{id:uid(),name:'',price:1200},{id:uid(),name:'',price:1000}],goods:{on:true,items:[{id:uid(),name:'ジュース',price:200}]},lines:30,check:true,tpl:TPL_DEF,repEm:'',repIn:null});
 let S={draft:blankDraft(),set:defSet(),u:0};
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.draft&&Array.isArray(o.draft.pages)&&o.draft.pages.length&&o.set&&Array.isArray(o.set.cats))S=o}catch(e){}
 S.set=Object.assign(defSet(),S.set);
+/* 物販1品→複数品への移行 */
+(()=>{const g=S.set.goods||{};if(!Array.isArray(g.items)){const it={id:'g0',name:g.name||'',price:g.price||0};S.set.goods={on:g.on!==false,items:[it]};
+  S.draft.pages.forEach(p=>{p.gs=p.gs||{};if(p.g)p.gs.g0=p.g;delete p.g})}
+  S.draft.pages.forEach(p=>{if(!p.gs)p.gs={}})})();
 function save(){S.u=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const CATS=()=>S.set.cats.filter(c=>c.price>0);
+const GOODS=()=>S.set.goods.on?S.set.goods.items.filter(x=>x.price>0):[];
+const gName=x=>x.name||'物販';
 const colOf=id=>PAL[Math.max(0,S.set.cats.findIndex(c=>c.id===id))%PAL.length];
 const catLabel=c=>(c.name?c.name+' ':'')+'¥'+fmt(c.price);
 
 /* ---------- 計算 ---------- */
 function pcalc(p){const cs=CATS();const amt=cs.map(c=>c.price*(p.c[c.id]||0));const ppl=cs.reduce((a,c)=>a+(p.c[c.id]||0),0);
-  const goods=S.set.goods.on?(p.g||0)*S.set.goods.price:0;const adj=(p.a||0)*(p.red===false?1:-1);
-  const rev=amt.reduce((a,b)=>a+b,0);const gross=rev+goods+adj;return {amt,ppl,rev,goods,adj,ex:p.ex||0,gross,net:gross-(p.ex||0)}}
-function sumUpTo(pages,k){const t={c:{},ppl:0,rev:0,g:0,goods:0,adj:0,ex:0,gross:0};
-  pages.slice(0,k+1).forEach(p=>{const r=pcalc(p);CATS().forEach(c=>t.c[c.id]=(t.c[c.id]||0)+(p.c[c.id]||0));t.ppl+=r.ppl;t.rev+=r.rev;if(S.set.goods.on)t.g+=p.g||0;t.goods+=r.goods;t.adj+=r.adj;t.ex+=r.ex;t.gross+=r.gross});
+  const gs=p.gs||{};const gamt=GOODS().map(x=>x.price*(gs[x.id]||0));const goods=gamt.reduce((a,b)=>a+b,0);const adj=(p.a||0)*(p.red===false?1:-1);
+  const rev=amt.reduce((a,b)=>a+b,0);const gross=rev+goods+adj;return {amt,ppl,rev,gamt,goods,adj,ex:p.ex||0,gross,net:gross-(p.ex||0)}}
+function sumUpTo(pages,k){const t={c:{},gs:{},ppl:0,rev:0,g:0,goods:0,adj:0,ex:0,gross:0};
+  pages.slice(0,k+1).forEach(p=>{const r=pcalc(p);CATS().forEach(c=>t.c[c.id]=(t.c[c.id]||0)+(p.c[c.id]||0));t.ppl+=r.ppl;t.rev+=r.rev;GOODS().forEach(x=>{const n=(p.gs||{})[x.id]||0;t.gs[x.id]=(t.gs[x.id]||0)+n;t.g+=n});t.goods+=r.goods;t.adj+=r.adj;t.ex+=r.ex;t.gross+=r.gross});
   t.net=t.gross-t.ex;return t}
 const L=()=>S.set.lines||30;
 const warnL=(pages,k)=>S.set.check&&k<pages.length-1&&pcalc(pages[k]).ppl!==L();
@@ -420,13 +371,13 @@ const D=()=>S.draft;
 function drawTabs(){const ps=D().pages;
   $('#tabs').innerHTML=ps.map((p,i)=>`<button class="tab" role="tab" data-go="${i}" aria-current="${i===D().cur}">P${i+1}${warnL(ps,i)?'<i class="dot" aria-label="人数が行数と違います"></i>':''}</button>`).join('')+'<button class="tab add" id="addPage" aria-label="ページを追加">＋</button>';
   const cur=$('#tabs [aria-current=true]');if(cur)cur.scrollIntoView({block:'nearest',inline:'nearest'})}
-function drawPage(){const k=D().cur,p=D().pages[k],g=S.set.goods;
+function drawPage(){const k=D().cur,p=D().pages[k];p.gs=p.gs||{};
   $('#page').innerHTML=`
    <div class="sheet">
     <div class="sh-head"><div class="pno"><span class="pn">${k+1}</span><span class="pt">ページ目</span></div>
      <div class="meter"><div class="bars" id="bars" aria-hidden="true"></div><div class="mlab" id="mlab"></div></div></div>
     ${CATS().map((c,i)=>`<div class="ln crow" style="--pen:${colOf(c.id)}"><span class="lp"><span class="num">${c.name?`<small class="cn">${esc(c.name)}</small>`:''}¥${fmt(c.price)}</span><span class="la num" id="pa${i}"></span></span><button class="st" data-st="-1" data-cid="${c.id}" aria-label="${esc(catLabel(c))}を1人減らす">−</button><input data-cid="${c.id}" inputmode="numeric" placeholder="0" value="${p.c[c.id]||''}" aria-label="${esc(catLabel(c))}の人数"><button class="st" data-st="1" data-cid="${c.id}" aria-label="${esc(catLabel(c))}を1人増やす">＋</button></div>`).join('')}
-    ${g.on?`<label class="ln" style="--pen:var(--pg)"><span class="lp">${esc(g.name||'物販')}<small>¥${fmt(g.price)}</small></span><input data-f="g" inputmode="numeric" placeholder="0" value="${p.g||''}" aria-label="${esc(g.name||'物販')}の数"><span class="lu">個</span><span class="la num" id="pag"></span></label>`:''}
+    ${GOODS().map((x,i)=>`<label class="ln" style="--pen:var(--pg)"><span class="lp">${esc(gName(x))}<small>¥${fmt(x.price)}</small></span><input data-gid="${x.id}" inputmode="numeric" placeholder="0" value="${p.gs[x.id]||''}" aria-label="${esc(gName(x))}の数"><span class="lu">個</span><span class="la num" id="pag${i}"></span></label>`).join('')}
     <div class="ln adj"><span class="lp">使途不明金</span><div class="seg" role="group" aria-label="赤でマイナス、黒でプラス"><button class="sr" data-red="1" aria-pressed="${p.red!==false}">赤 −</button><button class="sb" data-red="0" aria-pressed="${p.red===false}">黒 ＋</button></div><input data-f="a" inputmode="numeric" placeholder="0" value="${p.a||''}" aria-label="使途不明金の金額" class="wide ${p.red!==false?'red':''}"></div>
     <label class="ln exr"><span class="lp">備品購入</span><span class="lnote">封入額から引く</span><input data-f="ex" class="wide" inputmode="numeric" placeholder="0" value="${p.ex||''}" aria-label="備品購入の金額"></label>
     <div class="sh-foot" id="shFoot"></div>
@@ -437,9 +388,9 @@ function drawPage(){const k=D().cur,p=D().pages[k],g=S.set.goods;
    <div class="env" id="env"><span class="el" id="envL">実際封入額</span><span class="ev num" id="envV"></span><span class="es" id="envS"></span></div>`;
   updateNums()}
 function kvRows(rows){return rows.map(r=>r.sep?'<i class="kvsep"></i>':`<span class="k${r.b?' b':''}">${r.kh||esc(r.k)}</span><span class="num n">${r.n||''}</span><span class="num v${r.b?' vb':''}${r.neg?' neg':''}${r.tot?' tot':''}">${r.v}</span>`).join('')}
-function updateNums(){const ps=D().pages,k=D().cur,p=ps[k],r=pcalc(p),t=sumUpTo(ps,k),g=S.set.goods,all=sumUpTo(ps,ps.length-1);
+function updateNums(){const ps=D().pages,k=D().cur,p=ps[k],r=pcalc(p),t=sumUpTo(ps,k),all=sumUpTo(ps,ps.length-1);
   CATS().forEach((c,i)=>{const e=$('#pa'+i);if(!e)return;e.textContent='= ¥'+fmt(r.amt[i]);e.classList.toggle('zero',!r.amt[i])});
-  const eg=$('#pag');if(eg){eg.textContent='¥'+fmt(r.goods);eg.classList.toggle('zero',!r.goods)}
+  GOODS().forEach((x,i)=>{const e=$('#pag'+i);if(!e)return;e.textContent='¥'+fmt(r.gamt[i]);e.classList.toggle('zero',!r.gamt[i])});
   const last=k===ps.length-1,LL=L(),chk=S.set.check&&!last;
   const cols=[];CATS().forEach(c=>{for(let n=0;n<(p.c[c.id]||0)&&cols.length<300;n++)cols.push(colOf(c.id))});
   const nb=Math.max(LL,cols.length);
@@ -451,7 +402,7 @@ function updateNums(){const ps=D().pages,k=D().cur,p=ps[k],r=pcalc(p),t=sumUpTo(
   $('#cumT').textContent=k===0?'累計　1ページ目まで':`累計　1〜${k+1}ページ目`;
   const cr=CATS().map(c=>({kh:`<i class="pd" style="background:${colOf(c.id)}"></i>${esc(catLabel(c))}`,n:(t.c[c.id]||0)+'人',v:yen(c.price*(t.c[c.id]||0))}));
   cr.push({k:'人数',v:t.ppl+'人',b:1});
-  if(t.goods)cr.push({k:g.name||'物販',n:t.g+'個',v:yen(t.goods)});
+  GOODS().forEach(x=>{const n=t.gs[x.id]||0;if(n)cr.push({k:gName(x),n:n+'個',v:yen(x.price*n)})});
   if(t.adj)cr.push({k:'使途不明金',v:(t.adj<0?'−':'＋')+'¥'+fmt(Math.abs(t.adj)),neg:t.adj<0});
   cr.push({sep:1});cr.push({k:'総合計',v:yen(t.gross),b:1,tot:1});
   $('#kvCum').innerHTML=kvRows(cr);
@@ -463,14 +414,14 @@ function updateNums(){const ps=D().pages,k=D().cur,p=ps[k],r=pcalc(p),t=sumUpTo(
 function drawSet(){const s=S.set;$('#hShop').textContent=s.shop?s.shop+'（ノート集計）':'ノート集計';
   $('#setSum').innerHTML=`<b>店名</b><span>${esc(s.shop||'未設定')}</span><b>担当</b><span>${esc(s.who||'未設定')}</span>
    <b>料金区分</b><span>${CATS().map(c=>esc(catLabel(c))).join('、')||'未設定'}</span>
-   <b>物販</b><span>${s.goods.on?esc((s.goods.name||'物販')+' ¥'+fmt(s.goods.price)):'使わない'}</span>
+   <b>物販</b><span>${s.goods.on&&GOODS().length?GOODS().map(x=>esc(gName(x)+' ¥'+fmt(x.price))).join('、'):'使わない'}</span>
    <b>1ページ</b><span>${s.lines}行${s.check?'（人数チェックあり）':'（チェックなし）'}</span>`;
   $('#tpl').value=s.tpl;tplPrev()}
 function drawAll(){if(D().cur>=D().pages.length)D().cur=D().pages.length-1;$('#date').value=okDate(D().date)?D().date:today();drawSet();drawTabs();drawPage()}
 
 /* ---------- 入力 ---------- */
 $('#page').addEventListener('input',e=>{const el=e.target;if(el.tagName!=='INPUT')return;const p=D().pages[D().cur];const v=toN(el.value);
-  if(el.dataset.cid)p.c[el.dataset.cid]=v;else p[el.dataset.f]=v;save();updateNums()});
+  if(el.dataset.cid)p.c[el.dataset.cid]=v;else if(el.dataset.gid){p.gs=p.gs||{};p.gs[el.dataset.gid]=v}else p[el.dataset.f]=v;save();updateNums()});
 $('#page').addEventListener('change',e=>{const el=e.target;if(el.tagName==='INPUT'){const v=toN(el.value);el.value=v?String(v):''}});
 $('#page').addEventListener('focusin',e=>{if(e.target.tagName==='INPUT')e.target.select()});
 $('#page').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.tagName!=='INPUT')return;e.preventDefault();const ins=[...$('#page').querySelectorAll('input')];const i=ins.indexOf(e.target);if(ins[i+1])ins[i+1].focus();else e.target.blur()});
@@ -479,7 +430,7 @@ $('#page').addEventListener('click',async e=>{const t=e.target.closest('button')
   if(t.dataset.red!=null){p.red=t.dataset.red==='1';save();t.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));t.closest('.adj').querySelector('input').classList.toggle('red',p.red);updateNums();return}
   if(t.id==='prev'){go(D().cur-1);return}
   if(t.id==='next'){if(D().cur===D().pages.length-1)addPage();else go(D().cur+1);return}
-  if(t.id==='delPage'){const k=D().cur;const r=pcalc(p);const has=r.ppl||p.g||p.a||p.ex;
+  if(t.id==='delPage'){const k=D().cur;const r=pcalc(p);const has=r.ppl||r.goods||p.a||p.ex;
     if(has&&!await ask(`${k+1}ページ目を削除しますか？`,`${r.ppl}人・小計 ${yen(r.gross)} の入力が消えます。`,'削除',true))return;
     const old=D().pages.splice(k,1)[0];if(!D().pages.length)D().pages.push(newPage());D().cur=Math.max(0,Math.min(k,D().pages.length-1));save();drawTabs();drawPage();
     toast(`${k+1}ページ目を削除`,()=>{D().pages.splice(k,0,old);D().cur=k;save();drawTabs();drawPage()})}});
@@ -496,7 +447,7 @@ $('#preview').onclick=()=>{const r=makeRec(),s=S.set,adj=r.adj;
   $('#paper').innerHTML=`<div><div class="pp"><span class="shop">${esc(s.shop||'店名未設定')}</span><span class="who">${s.who?'担当：'+esc(s.who):''}</span></div><div class="pdate">${jdate(r.date).replace('）','曜日）')}</div></div>
    <div class="pdet">
     ${CATS().map(c=>`<span class="num">${c.name?esc(c.name)+' ':''}${fmt(c.price)}×</span><span class="num r">${r.c[c.id]||0}人</span><span class="num r">= ${fmt(c.price*(r.c[c.id]||0))}</span>`).join('')}
-    ${s.goods.on?`<span>${esc(s.goods.name||'物販')}</span><span class="num r">${r.g}個</span><span class="num r">= ${fmt(r.goods)}</span>`:''}
+    ${GOODS().map(x=>`<span>${esc(gName(x))}</span><span class="num r">${r.gs[x.id]||0}個</span><span class="num r">= ${fmt(x.price*(r.gs[x.id]||0))}</span>`).join('')}
     ${adj?`<span>使途不明金</span><span></span><span class="num r"${adj<0?' style="color:#c4361e"':''}>${adj<0?'−':'＋'} ${fmt(Math.abs(adj))}</span>`:''}
    </div>
    <div class="pbig">
@@ -550,11 +501,7 @@ function openWiz(step,quick){W=JSON.parse(JSON.stringify(S.set));ws=step||0;WQ=!
 function wDraw(){$('#wDots').style.visibility=WQ?'hidden':'';$('#wDots').innerHTML=STEPS.map((x,i)=>`<i class="${i<=ws?'on':''}" title="${x}"></i>`).join('');$('#wE').textContent='';
   $('#wBack').textContent=WQ?'やめる':ws===0?(S.set.setup?'閉じる':'あとで'):'戻る';$('#wNext').textContent=WQ?'保存する':ws===STEPS.length-1?'使い始める':ws===0?'はじめる':'次へ';
   const B=$('#wB');
-  if(ws===0){$('#wT').textContent='ノート集計の設定';$('#wL').textContent='お店に合わせて、店名・料金区分・送信文などを順番に設定します。2〜3分で終わります。あとからでも、ノートの下の「区分・物販を編集」や、画面下の「店名・料金区分・物販を変える」でいつでも変えられます。';B.innerHTML=`<div class="wprev" aria-label="入力のイメージ"><p class="cap">入力のイメージ（例）</p>
-<div class="wr" style="--pen:#1d7a55"><span class="num">¥1,500</span><span class="num n">12人</span><span class="num a">¥18,000</span></div>
-<div class="wr" style="--pen:#c23b2a"><span class="num">¥1,200</span><span class="num n">8人</span><span class="num a">¥9,600</span></div>
-<div class="wr" style="--pen:#2556c4"><span class="num">¥1,000</span><span class="num n">5人</span><span class="num a">¥5,000</span></div>
-<div class="wr t"><span>このページ</span><span class="num n">25人</span><span class="num a">¥32,600</span></div></div></div>`}
+  if(ws===0){$('#wT').textContent='ノート集計の設定';$('#wL').textContent='お店に合わせて、店名・料金区分・送信文などを順番に設定します。2〜3分で終わります。あとからでも、ノートの下の「区分・物販を編集」や、画面下の「店名・料金区分・物販を変える」でいつでも変えられます。';B.innerHTML=''}
   if(ws===1){$('#wT').textContent='お店と担当';$('#wL').textContent='売上報告書と人数報告の送信文に入ります。';
     B.innerHTML=`<div class="fld"><label for="wShop">店名</label><input id="wShop" class="txt" placeholder="例：〇〇店" autocomplete="off" value="${esc(W.shop)}"></div>
      <div class="fld"><label for="wWho">担当（自分の名前）</label><input id="wWho" class="txt" placeholder="例：山田" autocomplete="off" value="${esc(W.who)}"></div>`;
@@ -571,7 +518,7 @@ function wDraw(){$('#wDots').style.visibility=WQ?'hidden':'';$('#wDots').innerHT
     const cs=W.cats.filter(c=>c.price>0);
     B.innerHTML=`<div class="wsum"><b>店名</b><span>${esc(W.shop||'未設定')}</span><b>担当</b><span>${esc(W.who||'未設定')}</span>
       <b>料金区分</b><span>${cs.map(c=>esc((c.name?c.name+' ':'')+'¥'+fmt(c.price))).join('<br>')}</span>
-      <b>物販</b><span>${W.goods.on?esc((W.goods.name||'物販')+' ¥'+fmt(W.goods.price)):'使わない'}</span>
+      <b>物販</b><span>${W.goods.on&&W.goods.items.some(x=>x.price>0)?W.goods.items.filter(x=>x.price>0).map(x=>esc(gName(x)+' ¥'+fmt(x.price))).join('、'):'使わない'}</span>
       <b>1ページ</b><span>${W.lines}行${W.check?'（チェックあり）':'（チェックなし）'}</span></div>
       <pre class="rtext">${esc(fill(W.tpl,EX,W))}</pre>`}
   $('#wiz').scrollTop=0}
@@ -580,18 +527,22 @@ function drawCats(){const B=$('#wB');
     <div class="ops"><button data-up="${i}" aria-label="上へ" ${i?'':'disabled'}>▲</button><button class="del" data-del="${i}" aria-label="区分${i+1}を消す">×</button></div></div>`).join('')
    +`<button class="btn ghost" id="wAddCat">＋ 区分を追加</button>
    <div class="card" style="margin-top:4px"><label class="tgl"><span><b>物販</b><br><span class="hint">ジュースなどを数で入れる欄を使う</span></span><input type="checkbox" id="wGon" ${W.goods.on?'checked':''}></label>
-   <div class="cat" id="wGrow" style="grid-template-columns:minmax(0,1fr) 96px;${W.goods.on?'':'display:none'}"><input class="nm" id="wGn" placeholder="品名" value="${esc(W.goods.name)}" aria-label="物販の品名"><input class="pr" id="wGp" inputmode="numeric" placeholder="値段" value="${W.goods.price||''}" aria-label="物販の値段（円）"></div></div>`;
+   <div id="wGrow" style="display:${W.goods.on?'grid':'none'};gap:8px;margin-top:8px">${W.goods.items.map((x,i)=>`<div class="cat gcat"><input class="nm" data-g="${i}" data-k="name" placeholder="品名" value="${esc(x.name)}" aria-label="物販${i+1}の品名"><input class="pr" data-g="${i}" data-k="price" inputmode="numeric" placeholder="値段" value="${x.price||''}" aria-label="物販${i+1}の値段（円）"><div class="ops"><button data-gup="${i}" aria-label="上へ" ${i?'':'disabled'}>▲</button><button class="del" data-gdel="${i}" aria-label="物販${i+1}を消す">×</button></div></div>`).join('')}
+   <button class="btn ghost" id="wAddG">＋ 物販を追加</button></div></div>`;
   B.querySelectorAll('.cat input[data-i]').forEach(el=>el.oninput=e=>{const c=W.cats[+el.dataset.i];if(el.dataset.k==='price')c.price=toN(el.value);else c.name=el.value.slice(0,12)});
   B.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const i=+b.dataset.up;[W.cats[i-1],W.cats[i]]=[W.cats[i],W.cats[i-1]];drawCats()});
   B.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{W.cats.splice(+b.dataset.del,1);drawCats()});
   $('#wAddCat').onclick=()=>{if(W.cats.length>=6){$('#wE').textContent='区分は6つまでです';return}W.cats.push({id:uid(),name:'',price:0});drawCats();const ins=B.querySelectorAll('input.nm[data-i]');ins[ins.length-1].focus()};
-  $('#wGon').onchange=e=>{W.goods.on=e.target.checked;$('#wGrow').style.display=W.goods.on?'':'none'};
-  $('#wGn').oninput=e=>{W.goods.name=e.target.value.slice(0,12)};$('#wGp').oninput=e=>{W.goods.price=toN(e.target.value)}}
+  $('#wGon').onchange=e=>{W.goods.on=e.target.checked;if(W.goods.on&&!W.goods.items.length)W.goods.items.push({id:uid(),name:'',price:0});drawCats()};
+  B.querySelectorAll('input[data-g]').forEach(el=>el.oninput=()=>{const x=W.goods.items[+el.dataset.g];if(el.dataset.k==='price')x.price=toN(el.value);else x.name=el.value.slice(0,12)});
+  B.querySelectorAll('[data-gup]').forEach(b=>b.onclick=()=>{const i=+b.dataset.gup,a=W.goods.items;[a[i-1],a[i]]=[a[i],a[i-1]];drawCats()});
+  B.querySelectorAll('[data-gdel]').forEach(b=>b.onclick=()=>{W.goods.items.splice(+b.dataset.gdel,1);if(!W.goods.items.length)W.goods.on=false;drawCats()});
+  $('#wAddG').onclick=()=>{if(W.goods.items.length>=6){$('#wE').textContent='物販は6つまでです';return}W.goods.items.push({id:uid(),name:'',price:0});drawCats();const ins=B.querySelectorAll('input.nm[data-g]');ins[ins.length-1].focus()}}
 $('#wNext').onclick=()=>{
-  if(ws===2){if(!W.cats.some(c=>c.price>0)){$('#wE').textContent='料金を1つ以上入れてください';return}if(W.goods.on&&!W.goods.price){$('#wE').textContent='物販の値段を入れるか、物販をオフにしてください';return}}
+  if(ws===2){if(!W.cats.some(c=>c.price>0)){$('#wE').textContent='料金を1つ以上入れてください';return}if(W.goods.on&&!W.goods.items.some(x=>x.price>0)){$('#wE').textContent='物販の値段を入れるか、物販をオフにしてください';return}}
   if(ws===3&&!(W.lines>0)){$('#wE').textContent='行数を入れてください';return}
   if(ws<STEPS.length-1&&!WQ){ws++;wDraw();return}
-  W.setup=true;W.cats=W.cats.filter(c=>c.price>0);S.set=W;W=null;save();$('#wiz').hidden=true;drawAll();toast(WQ?'保存しました':'設定しました');WQ=false};
+  W.setup=true;W.cats=W.cats.filter(c=>c.price>0);W.goods.items=W.goods.items.filter(x=>x.price>0);if(!W.goods.items.length)W.goods.on=false;S.set=W;W=null;save();$('#wiz').hidden=true;drawAll();toast(WQ?'保存しました':'設定しました');WQ=false};
 $('#wBack').onclick=()=>{if(ws>0&&!WQ){ws--;wDraw();return}$('#wiz').hidden=true;W=null;WQ=false;if(!S.set.setup){S.set.setup=true;save()}};
 $('#openWiz').onclick=()=>openWiz(1);
 $('#page').addEventListener('click',e=>{if(e.target.closest('#editCats'))openWiz(2,true)});
