@@ -306,6 +306,15 @@ h2.s,.ph h2,.wz h2{font-weight:700}
 .wprev .wr.t .n,.wprev .wr.t .a{font-size:24px}
 @media(prefers-reduced-motion:reduce){.btn,.tab,.tok,.repbtn,.x{transition:none}}
 .cat.gcat{grid-template-columns:minmax(0,1fr) 96px 44px}
+/* 店舗セットの切り替え */
+.scs{display:flex;gap:8px;overflow-x:auto;padding:12px 0 0;scrollbar-width:none}
+.scs::-webkit-scrollbar{display:none}
+.scs[hidden]{display:none}
+.sc{flex:none;font:inherit;font-weight:500;font-size:15px;min-height:44px;max-width:62vw;padding:0 16px;border-radius:999px;border:1.5px solid var(--line2);background:none;color:var(--ink);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background-color var(--t-fast),color var(--t-fast)}
+.sc[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.sc.add{border-style:dashed;color:var(--mute)}
+.sc:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.sc{transition:none}}
 </style>
 </head>
 <body>
@@ -316,6 +325,7 @@ h2.s,.ph h2,.wz h2{font-weight:700}
 </div></header>
 
 <div class="wrap">
+  <div class="scs" id="scs" role="group" aria-label="店舗の切り替え" hidden></div>
   <div class="tabs" id="tabs" role="tablist" aria-label="ページ"></div>
   <div id="page"></div>
 
@@ -330,6 +340,9 @@ h2.s,.ph h2,.wz h2{font-weight:700}
     <h2 class="s">設定</h2>
     <div class="sumlist" id="setSum"></div>
     <div class="tools"><button class="btn" id="openWiz">店名・料金区分・物販を変える</button><button class="btn ghost" id="invOpen">このアプリを紹介</button></div>
+    <h3 class="pv" style="margin-top:16px">店舗</h3>
+    <p class="hint" style="margin:0 0 4px">複数の店舗で働く場合は、店舗ごとに料金区分・物販・送信文を登録しておくと、ノートの上で切り替えられます。ノートの入力も店舗ごとに別々に残ります。</p>
+    <div class="tools"><button class="btn ghost" id="addShop">＋ 別の店舗を追加</button><button class="btn ghost" id="delShop" hidden>この店舗を削除</button></div>
   </section>
 
   <section id="tplSec">
@@ -405,7 +418,17 @@ S.set=Object.assign(defSet(),S.set);
 (()=>{const g=S.set.goods||{};if(!Array.isArray(g.items)){const it={id:'g0',name:g.name||'',price:g.price||0};S.set.goods={on:g.on!==false,items:[it]};
   S.draft.pages.forEach(p=>{p.gs=p.gs||{};if(p.g)p.gs.g0=p.g;delete p.g})}
   S.draft.pages.forEach(p=>{if(!p.gs)p.gs={}})})();
-function save(){S.u=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+/* 店舗セット：S.set／S.draft は「今の店舗」。ほかの店舗は S.sets に控える（今の店舗の控えは draft を持たない）。
+   旧データ（sets なし）は、そのまま1つ目の店舗になる */
+const PER=['shop','cats','goods','tpl','repEm','repIn'];
+const cp=v=>v==null?v:JSON.parse(JSON.stringify(v));
+if(!Array.isArray(S.sets)||!S.sets.length){S.act=S.act||uid();S.sets=[{id:S.act}]}
+if(!S.sets.some(x=>x.id===S.act))S.act=S.sets[0].id;
+S.sets.forEach(e=>{if(e.id!==S.act&&e.draft){e.draft.pages=Array.isArray(e.draft.pages)&&e.draft.pages.length?e.draft.pages:[newPage()];e.draft.pages.forEach(p=>{p.c=p.c||{};p.gs=p.gs||{}})}});
+const actE=()=>S.sets.find(x=>x.id===S.act);
+function sync(){const e=actE();PER.forEach(k=>e[k]=cp(S.set[k]));delete e.draft}
+function save(){sync();S.u=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const shopName=e=>(e.shop||'').trim()||'店名未設定';
 const CATS=()=>S.set.cats.filter(c=>c.price>0);
 const GOODS=()=>S.set.goods.on?S.set.goods.items.filter(x=>x.price>0):[];
 const gName=x=>x.name||'物販';
@@ -472,7 +495,22 @@ function drawSet(){const s=S.set;$('#hShop').textContent=s.shop?s.shop+'（ノ�
    <b>料金区分</b><span>${CATS().map(c=>esc(catLabel(c))).join('、')||'未設定'}</span>
    <b>物販</b><span>${s.goods.on&&GOODS().length?GOODS().map(x=>esc(gName(x)+' ¥'+fmt(x.price))).join('、'):'使わない'}</span>
    <b>1ページ</b><span>${s.lines}行${s.check?'（人数チェックあり）':'（チェックなし）'}</span>`;
-  $('#tpl').value=s.tpl;tplPrev()}
+  $('#tpl').value=s.tpl;tplPrev();drawShops()}
+function drawShops(){sync();const multi=S.sets.length>1,bar=$('#scs');bar.hidden=!multi;$('#delShop').hidden=!multi;
+  if(!multi){bar.innerHTML='';return}
+  bar.innerHTML=S.sets.map(e=>`<button class="sc" data-shop="${e.id}" aria-pressed="${e.id===S.act}">${esc(shopName(e))}</button>`).join('')+'<button class="sc add" data-shop="+" aria-label="別の店舗を追加">＋</button>';
+  const cur=bar.querySelector('[aria-pressed=true]');if(cur)cur.scrollIntoView({block:'nearest',inline:'nearest'})}
+function switchShop(id,quiet){if(id===S.act)return;const to=S.sets.find(x=>x.id===id);if(!to)return;
+  sync();actE().draft=S.draft;
+  PER.forEach(k=>{if(to[k]!==undefined)S.set[k]=cp(to[k])});S.draft=to.draft||blankDraft();delete to.draft;S.act=id;
+  save();drawAll();window.scrollTo({top:0});if(!quiet)toast(shopName(to)+'に切り替えました')}
+$('#scs').addEventListener('click',e=>{const b=e.target.closest('[data-shop]');if(!b)return;if(b.dataset.shop==='+')openWiz(1,false,true);else switchShop(b.dataset.shop)});
+$('#addShop').onclick=()=>openWiz(1,false,true);
+$('#delShop').onclick=async()=>{if(S.sets.length<2)return;const name=shopName(S.set);const all=sumUpTo(D().pages,D().pages.length-1);
+  if(!await ask(`「${name}」を削除しますか？`,`この店舗の料金区分・物販・送信文と、ノートの入力（${all.ppl}人・${yen(all.gross)}）が消えます。`,'削除',true))return;
+  const i=S.sets.findIndex(x=>x.id===S.act);sync();const old=Object.assign(cp(actE()),{draft:S.draft});
+  const next=S.sets[i+1]||S.sets[i-1];switchShop(next.id,true);S.sets.splice(i,1);save();drawAll();
+  toast(`「${name}」を削除しました`,()=>{S.sets.splice(i,0,old);switchShop(old.id,true)})};
 function drawAll(){if(D().cur>=D().pages.length)D().cur=D().pages.length-1;$('#date').value=okDate(D().date)?D().date:today();drawSet();drawTabs();drawPage()}
 
 /* ---------- 入力 ---------- */
@@ -494,7 +532,7 @@ function go(k){D().cur=Math.max(0,Math.min(k,D().pages.length-1));save();drawTab
 function addPage(){D().pages.push(newPage());go(D().pages.length-1);const f=$('#page input');if(f)f.focus({preventScroll:true})}
 $('#tabs').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.id==='addPage')addPage();else go(+t.dataset.go)});
 $('#date').addEventListener('change',e=>{if(okDate(e.target.value)){D().date=e.target.value;save()}});
-$('#clearDraft').onclick=async()=>{if(!await ask('新しい日を始めますか？','すべてのページの入力を消して、1ページ目からにします。','全部消す',true))return;
+$('#clearDraft').onclick=async()=>{if(!await ask('新しい日を始めますか？',(S.sets.length>1?`「${shopName(S.set)}」の`:'')+'すべてのページの入力を消して、1ページ目からにします。','全部消す',true))return;
   const old=S.draft;S.draft=blankDraft();save();drawAll();toast('消しました',()=>{S.draft=old;save();drawAll()})};
 
 /* ---------- 売上報告書（スクショ用） ---------- */
@@ -552,17 +590,19 @@ $('#rep').onclick=e=>{if(e.target.id==='rep')$('#rep').hidden=true};
 
 /* ---------- 設定ガイド ---------- */
 const STEPS=['ようこそ','お店と担当','料金区分','ノート','送信文','確認'];
-let W=null,ws=0,WQ=false;
-function openWiz(step,quick){W=JSON.parse(JSON.stringify(S.set));ws=step||0;WQ=!!quick;$('#wiz').hidden=false;wDraw()}
-function wDraw(){$('#wDots').style.visibility=WQ?'hidden':'';$('#wDots').innerHTML=STEPS.map((x,i)=>`<i class="${i<=ws?'on':''}" title="${x}"></i>`).join('');$('#wE').textContent='';
-  $('#wBack').textContent=WQ?'やめる':ws===0?(S.set.setup?'閉じる':'あとで'):'戻る';$('#wNext').textContent=WQ?'保存する':ws===STEPS.length-1?'使い始める':ws===0?'はじめる':'次へ';
+let W=null,ws=0,WQ=false,WN=false;
+function openWiz(step,quick,isNew){W=JSON.parse(JSON.stringify(S.set));WN=!!isNew;
+  if(WN){W.shop='';W.repEm='';W.repIn=null;W.cats=W.cats.map(c=>Object.assign(c,{id:uid()}));W.goods.items=W.goods.items.map(x=>Object.assign(x,{id:uid()}))}
+  ws=step||0;WQ=!!quick;$('#wiz').hidden=false;wDraw()}
+function wDraw(){$('#wDots').style.visibility=WQ||WN?'hidden':'';$('#wDots').innerHTML=STEPS.map((x,i)=>`<i class="${i<=ws?'on':''}" title="${x}"></i>`).join('');$('#wE').textContent='';
+  $('#wBack').textContent=WQ||(WN&&ws===1)?'やめる':ws===0?(S.set.setup?'閉じる':'あとで'):'戻る';$('#wNext').textContent=WQ?'保存する':ws===STEPS.length-1?(WN?'この店舗を追加':'使い始める'):ws===0?'はじめる':'次へ';
   const B=$('#wB');
   if(ws===0){$('#wT').textContent='ノート集計の設定';$('#wL').textContent='お店に合わせて、店名・料金区分・送信文などを順番に設定します。2〜3分で終わります。あとからでも、ノートの下の「区分・物販を編集」や、画面下の「店名・料金区分・物販を変える」でいつでも変えられます。';B.innerHTML=`<div class="wprev" aria-label="入力のイメージ"><p class="cap">入力のイメージ（例）</p>
 <div class="wr" style="--pen:#1d7a55"><span class="num">¥1,500</span><span class="num n">12人</span><span class="num a">¥18,000</span></div>
 <div class="wr" style="--pen:#c23b2a"><span class="num">¥1,200</span><span class="num n">8人</span><span class="num a">¥9,600</span></div>
 <div class="wr" style="--pen:#2556c4"><span class="num">¥1,000</span><span class="num n">5人</span><span class="num a">¥5,000</span></div>
 <div class="wr t"><span>このページ</span><span class="num n">25人</span><span class="num a">¥32,600</span></div></div></div>`}
-  if(ws===1){$('#wT').textContent='お店と担当';$('#wL').textContent='売上報告書と人数報告の送信文に入ります。';
+  if(ws===1){$('#wT').textContent=WN?'新しい店舗':'お店と担当';$('#wL').textContent=WN?'料金区分・物販・送信文は、今の店舗の内容を写してあります。次の画面で、この店舗に合わせて直してください。担当名は全店舗共通です。':'売上報告書と人数報告の送信文に入ります。';
     B.innerHTML=`<div class="fld"><label for="wShop">店名</label><input id="wShop" class="txt" placeholder="例：〇〇店" autocomplete="off" value="${esc(W.shop)}"></div>
      <div class="fld"><label for="wWho">担当（自分の名前）</label><input id="wWho" class="txt" placeholder="例：山田" autocomplete="off" value="${esc(W.who)}"></div>`;
     $('#wShop').oninput=e=>{W.shop=e.target.value.slice(0,30)};$('#wWho').oninput=e=>{W.who=e.target.value.slice(0,20)}}
@@ -574,7 +614,7 @@ function wDraw(){$('#wDots').style.visibility=WQ?'hidden':'';$('#wDots').innerHT
   if(ws===4){$('#wT').textContent='人数報告の送信文';$('#wL').textContent='いつも送っている文を貼り付けて、数字が入る場所にカーソルを置き、ボタンで差し込みを入れてください。下に仕上がりの例が出ます。';
     B.innerHTML=`<textarea id="wTpl" class="tpl" rows="6" aria-label="送信文のテンプレート"></textarea><div class="tokens" id="wTok"></div><h3 class="pv">こうなります（例）</h3><pre class="rtext" id="wPrev"></pre>`;
     const ta=$('#wTpl');ta.value=W.tpl;const pv=()=>{$('#wPrev').textContent=fill(W.tpl,EX,W)};tokBar($('#wTok'),ta,v=>{W.tpl=v;pv()});pv()}
-  if(ws===5){$('#wT').textContent='この内容で始めます';$('#wL').textContent='まちがいがあれば「戻る」で直せます。料金区分や物販は、あとからノートの下の「区分・物販を編集」でも変えられます。';
+  if(ws===5){$('#wT').textContent=WN?'この店舗を追加します':'この内容で始めます';$('#wL').textContent=WN?'追加すると、この店舗の新しいノートに切り替わります。今までの店舗のノートはそのまま残り、ノートの上のボタンで戻れます。':'まちがいがあれば「戻る」で直せます。料金区分や物販は、あとからノートの下の「区分・物販を編集」でも変えられます。';
     const cs=W.cats.filter(c=>c.price>0);
     B.innerHTML=`<div class="wsum"><b>店名</b><span>${esc(W.shop||'未設定')}</span><b>担当</b><span>${esc(W.who||'未設定')}</span>
       <b>料金区分</b><span>${cs.map(c=>esc((c.name?c.name+' ':'')+'¥'+fmt(c.price))).join('<br>')}</span>
@@ -599,16 +639,20 @@ function drawCats(){const B=$('#wB');
   B.querySelectorAll('[data-gdel]').forEach(b=>b.onclick=()=>{W.goods.items.splice(+b.dataset.gdel,1);if(!W.goods.items.length)W.goods.on=false;drawCats()});
   $('#wAddG').onclick=()=>{if(W.goods.items.length>=6){$('#wE').textContent='物販は6つまでです';return}W.goods.items.push({id:uid(),name:'',price:0});drawCats();const ins=B.querySelectorAll('input.nm[data-g]');ins[ins.length-1].focus()}}
 $('#wNext').onclick=()=>{
+  if(WN&&ws===1){const n=W.shop.trim();if(!n){$('#wE').textContent='店名を入れてください（切り替えボタンに表示されます）';return}
+    if(S.sets.some(e=>e.id!==S.act&&(e.shop||'').trim()===n)||(S.set.shop||'').trim()===n){$('#wE').textContent='同じ店名の店舗がすでにあります';return}}
   if(ws===2){if(!W.cats.some(c=>c.price>0)){$('#wE').textContent='料金を1つ以上入れてください';return}if(W.goods.on&&!W.goods.items.some(x=>x.price>0)){$('#wE').textContent='物販の値段を入れるか、物販をオフにしてください';return}}
   if(ws===3&&!(W.lines>0)){$('#wE').textContent='行数を入れてください';return}
-  if(ws<STEPS.length-1&&!WQ){ws++;wDraw();return}
-  W.setup=true;W.cats=W.cats.filter(c=>c.price>0);W.goods.items=W.goods.items.filter(x=>x.price>0);if(!W.goods.items.length)W.goods.on=false;S.set=W;W=null;save();$('#wiz').hidden=true;drawAll();toast(WQ?'保存しました':'設定しました');WQ=false};
-$('#wBack').onclick=()=>{if(ws>0&&!WQ){ws--;wDraw();return}$('#wiz').hidden=true;W=null;WQ=false;if(!S.set.setup){S.set.setup=true;save()}};
+  if(ws<STEPS.length-1&&!WQ){ws+=WN&&ws===2?2:1;wDraw();return}
+  W.setup=true;W.cats=W.cats.filter(c=>c.price>0);W.goods.items=W.goods.items.filter(x=>x.price>0);if(!W.goods.items.length)W.goods.on=false;
+  if(WN){sync();actE().draft=S.draft;const id=uid();S.sets.push({id});S.act=id;S.draft=blankDraft()}
+  S.set=W;W=null;save();$('#wiz').hidden=true;drawAll();if(WN)window.scrollTo({top:0});toast(WN?`「${S.set.shop}」を追加しました`:WQ?'保存しました':'設定しました');WQ=false;WN=false};
+$('#wBack').onclick=()=>{if(ws>1&&!WQ){ws-=WN&&ws===4?2:1;wDraw();return}if(ws===1&&!WQ&&!WN){ws--;wDraw();return}$('#wiz').hidden=true;W=null;WQ=false;WN=false;if(!S.set.setup){S.set.setup=true;save()}};
 $('#openWiz').onclick=()=>openWiz(1);
 $('#page').addEventListener('click',e=>{if(e.target.closest('#editCats'))openWiz(2,true)});
 
 /* ---------- 招待文 ---------- */
-const INV='【ノート集計アプリのご案内】\n\nお疲れ様です。\n入場の集計に使えるノート集計アプリを共有します。\nノート1ページごとの人数を入力すると、累計・売上報告書・人数報告文まで作成できます。\n売上報告書は書き写すだけで良いので楽して時短になると思います。\n\n■URL\nhttps://nudisco8899-ux.github.io/note-staff/\n\n■使い始め方\n1. スマホのChromeで上のURLを開く\n2. 右上の「⋮」→「ホーム画面に追加」\n　（iPhoneはSafariの共有ボタン→「ホーム画面に追加」）\n3. 初回の設定ガイドで、店名・担当者名・料金区分・物販・報告文を登録\n\n■主な機能\n・ページごとの人数入力で、小計と累計を自動計算\n・売上報告書（スクショ用）をボタン1つで作成\n・人数報告文を作成してコピー、LINEに貼り付けて送信\n・料金区分や物販は、あとから追加・変更可能\n\n■注意事項\n・入力したデータは各自のスマホ内にのみ保存されます\n・アカウント登録は不要です\n\n改善要望は担当までお願いします。';
+const INV='【ノート集計アプリのご案内】\n\nお疲れ様です。\n入場の集計に使えるノート集計アプリを共有します。\nノート1ページごとの人数を入力すると、累計・売上報告書・人数報告文まで作成できます。\n売上報告書は書き写すだけで良いので楽して時短になると思います。\n\n■URL\nhttps://nudisco8899-ux.github.io/note-staff/\n\n■使い始め方\n1. スマホのChromeで上のURLを開く\n2. 右上の「⋮」→「ホーム画面に追加」\n　（iPhoneはSafariの共有ボタン→「ホーム画面に追加」）\n3. 初回の設定ガイドで、店名・担当者名・料金区分・物販・報告文を登録\n\n■主な機能\n・ページごとの人数入力で、小計と累計を自動計算\n・売上報告書（スクショ用）をボタン1つで作成\n・人数報告文を作成してコピー、LINEに貼り付けて送信\n・料金区分や物販は、あとから追加・変更可能\n・複数の店舗を登録して切り替え可能（ノートも店舗ごとに保存）\n\n■注意事項\n・入力したデータは各自のスマホ内にのみ保存されます\n・アカウント登録は不要です\n\n改善要望は担当までお願いします。';
 $('#invOpen').onclick=()=>{$('#invText').textContent=INV;$('#inv').hidden=false;$('#invShare').hidden=!navigator.share;$('#invCopy').focus()};
 $('#invCopy').onclick=async()=>{try{await navigator.clipboard.writeText(INV);toast('招待文をコピーしました')}catch(e){const r=document.createRange();r.selectNodeContents($('#invText'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);toast('文を選択しました。長押しでコピーしてください')}};
 $('#invShare').onclick=async()=>{try{await navigator.share({text:INV})}catch(e){if(e&&e.name==='AbortError')return;$('#invCopy').click()}};
