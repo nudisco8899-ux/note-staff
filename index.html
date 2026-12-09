@@ -608,7 +608,7 @@ $('#openWiz').onclick=()=>openWiz(1);
 $('#page').addEventListener('click',e=>{if(e.target.closest('#editCats'))openWiz(2,true)});
 
 /* ---------- 招待文 ---------- */
-const INV='📒 ノート集計アプリのご案内\n\nお疲れ様です！\nノートに書いた入場者を、ページごとに入れるだけで\n累計・売上報告書・人数報告の文まで出せるアプリがあるので共有します。\nよかったら使ってみてください🙌\n\n▼ここから開けます\nhttps://nudisco8899-ux.github.io/note-staff/\n\n【はじめ方】\n① スマホのChromeで上のURLを開く\n② 右上の「⋮」→「ホーム画面に追加」\n　（iPhoneはSafariで開いて、共有ボタン→「ホーム画面に追加」）\n③ 最初に出る設定ガイドで\n　 店名・自分の名前・料金・送信文を入れる\n\n【できること】\n・ノート1ページごとに人数を入れると、そのページの小計と累計が出る\n・ボタン1つで売上報告書（スクショ用）\n・「人数報告」で報告文を作ってコピー → LINEに貼るだけ\n\n※入れた数字はそれぞれのスマホの中だけに保存されます\n※アカウント登録などは不要です\n\nわからないことがあれば気軽に聞いてください！';
+const INV='【ノート集計アプリのご案内】\n\nお疲れ様です。\n入場の集計に使えるノート集計アプリを共有します。\nノート1ページごとの人数を入力すると、累計・売上報告書・人数報告文まで作成できます。\n\n■URL\nhttps://nudisco8899-ux.github.io/note-staff/\n\n■使い始め方\n1. スマホのChromeで上のURLを開く\n2. 右上の「⋮」→「ホーム画面に追加」\n　（iPhoneはSafariの共有ボタン→「ホーム画面に追加」）\n3. 初回の設定ガイドで、店名・担当者名・料金区分・物販・報告文を登録\n\n■主な機能\n・ページごとの人数入力で、小計と累計を自動計算\n・売上報告書（スクショ用）をボタン1つで作成\n・人数報告文を作成してコピー、LINEに貼り付けて送信\n・料金区分や物販は、あとから追加・変更可能\n\n■注意事項\n・入力したデータは各自のスマホ内にのみ保存されます\n・アカウント登録は不要です\n\n不明点があれば連絡してください。';
 $('#invOpen').onclick=()=>{$('#invText').textContent=INV;$('#inv').hidden=false;$('#invShare').hidden=!navigator.share;$('#invCopy').focus()};
 $('#invCopy').onclick=async()=>{try{await navigator.clipboard.writeText(INV);toast('招待文をコピーしました')}catch(e){const r=document.createRange();r.selectNodeContents($('#invText'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);toast('文を選択しました。長押しでコピーしてください')}};
 $('#invShare').onclick=async()=>{try{await navigator.share({text:INV})}catch(e){if(e&&e.name==='AbortError')return;$('#invCopy').click()}};
