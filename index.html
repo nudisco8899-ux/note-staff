@@ -316,6 +316,21 @@ h2.s,.ph h2,.wz h2{font-weight:700}
 .sc.add{border-style:dashed;color:var(--mute)}
 .sc:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.sc{transition:none}}
+.exl{display:grid;gap:6px;padding:0 0 10px;border-bottom:1px solid var(--rule)}
+.exrow{display:grid;grid-template-columns:minmax(0,1fr) 84px 36px;gap:6px;align-items:center}
+.exrow input{min-height:44px;font-size:20px;background:transparent;border:0;border-bottom:2px solid var(--rule);border-radius:0;color:var(--pink);padding:0 4px}
+.exrow input.exn{font:500 16px "Zen Kaku Gothic New",sans-serif;text-align:left}
+.exrow input.exa{text-align:right;font-family:"Barlow Condensed",sans-serif;font-weight:600;color:#c4361e}
+.exrow input:focus{outline:2px solid var(--pink);outline-offset:2px}
+.exdel{font-size:22px;text-decoration:none;color:var(--pmute);min-height:44px}
+.exadd{justify-self:start;font-size:15px;min-height:40px;color:var(--pink)}
+.ln.exr .exs{color:#c4361e}.ln.exr .exs.zero{color:var(--pmute)}
+.tbbtn{margin-top:8px}
+.paper.tb{justify-content:flex-start;gap:18px}
+.tbt{font-size:clamp(24px,7.4vw,30px);font-weight:900;text-align:center;padding-top:10px}
+.tbs{display:flex;justify-content:space-between;align-items:baseline;font-weight:900;font-size:clamp(22px,7vw,30px);padding-top:8px}
+.tbl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 10px;font-size:clamp(19px,5.8vw,24px);font-weight:700;padding-bottom:12px;border-bottom:3px solid #111}
+.tbl .k{overflow-wrap:anywhere}.tbl .v{text-align:right}
 </style>
 </head>
 <body>
@@ -409,7 +424,7 @@ const okDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(String(s));
 const jdate=s=>{const [y,m,d]=String(s).split('-').map(Number);const w='日月火水木金土'[new Date(y,m-1,d).getDay()];return `${m}月${d}日（${w}）`};
 const avg=(g,n)=>n?Math.round(g/n):0;
 const uid=()=>Math.random().toString(36).slice(2,8);
-const newPage=()=>({c:{},gs:{},a:0,red:true,ex:0});
+const newPage=()=>({c:{},gs:{},a:0,red:true,ex:0,exi:[]});
 const blankDraft=()=>({date:today(),pages:[newPage()],cur:0});
 const defSet=()=>({setup:false,shop:'',who:'',cats:[{id:uid(),name:'',price:1500},{id:uid(),name:'',price:1200},{id:uid(),name:'',price:1000}],goods:{on:true,items:[{id:uid(),name:'ジュース',price:200}]},lines:30,check:true,tpl:TPL_DEF,repEm:'',repIn:null});
 let S={draft:blankDraft(),set:defSet(),u:0};
@@ -418,14 +433,14 @@ S.set=Object.assign(defSet(),S.set);
 /* 物販1品→複数品への移行 */
 (()=>{const g=S.set.goods||{};if(!Array.isArray(g.items)){const it={id:'g0',name:g.name||'',price:g.price||0};S.set.goods={on:g.on!==false,items:[it]};
   S.draft.pages.forEach(p=>{p.gs=p.gs||{};if(p.g)p.gs.g0=p.g;delete p.g})}
-  S.draft.pages.forEach(p=>{if(!p.gs)p.gs={}})})();
+  S.draft.pages.forEach(p=>{if(!p.gs)p.gs={};if(!Array.isArray(p.exi))p.exi=p.ex?[{n:'',a:p.ex}]:[];})})();
 /* 店舗セット：S.set／S.draft は「今の店舗」。ほかの店舗は S.sets に控える（今の店舗の控えは draft を持たない）。
    旧データ（sets なし）は、そのまま1つ目の店舗になる */
 const PER=['shop','cats','goods','tpl','repEm','repIn'];
 const cp=v=>v==null?v:JSON.parse(JSON.stringify(v));
 if(!Array.isArray(S.sets)||!S.sets.length){S.act=S.act||uid();S.sets=[{id:S.act}]}
 if(!S.sets.some(x=>x.id===S.act))S.act=S.sets[0].id;
-S.sets.forEach(e=>{if(e.id!==S.act&&e.draft){e.draft.pages=Array.isArray(e.draft.pages)&&e.draft.pages.length?e.draft.pages:[newPage()];e.draft.pages.forEach(p=>{p.c=p.c||{};p.gs=p.gs||{}})}});
+S.sets.forEach(e=>{if(e.id!==S.act&&e.draft){e.draft.pages=Array.isArray(e.draft.pages)&&e.draft.pages.length?e.draft.pages:[newPage()];e.draft.pages.forEach(p=>{p.c=p.c||{};p.gs=p.gs||{};if(!Array.isArray(p.exi))p.exi=p.ex?[{n:'',a:p.ex}]:[];})}});
 const actE=()=>S.sets.find(x=>x.id===S.act);
 function sync(){const e=actE();PER.forEach(k=>e[k]=cp(S.set[k]));delete e.draft}
 function save(){sync();S.u=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -451,7 +466,7 @@ const D=()=>S.draft;
 function drawTabs(){const ps=D().pages;
   $('#tabs').innerHTML=ps.map((p,i)=>`<button class="tab" role="tab" data-go="${i}" aria-current="${i===D().cur}">P${i+1}${warnL(ps,i)?'<i class="dot" aria-label="人数が行数と違います"></i>':''}</button>`).join('')+'<button class="tab add" id="addPage" aria-label="ページを追加">＋</button>';
   const cur=$('#tabs [aria-current=true]');if(cur)cur.scrollIntoView({block:'nearest',inline:'nearest'})}
-function drawPage(){const k=D().cur,p=D().pages[k];p.gs=p.gs||{};
+function drawPage(){const k=D().cur,p=D().pages[k];p.gs=p.gs||{};if(!Array.isArray(p.exi))p.exi=p.ex?[{n:'',a:p.ex}]:[];
   $('#page').innerHTML=`
    <div class="sheet">
     <div class="sh-head"><div class="pno"><span class="pn">${k+1}</span><span class="pt">ページ目</span></div>
@@ -459,13 +474,15 @@ function drawPage(){const k=D().cur,p=D().pages[k];p.gs=p.gs||{};
     ${CATS().map((c,i)=>`<div class="ln crow" style="--pen:${colOf(c.id)}"><span class="lp"><span class="num">${c.name?`<small class="cn">${esc(c.name)}</small>`:''}¥${fmt(c.price)}</span><span class="la num" id="pa${i}"></span></span><button class="st" data-st="-1" data-cid="${c.id}" aria-label="${esc(catLabel(c))}を1人減らす">−</button><input data-cid="${c.id}" inputmode="numeric" placeholder="0" value="${p.c[c.id]||''}" aria-label="${esc(catLabel(c))}の人数"><button class="st" data-st="1" data-cid="${c.id}" aria-label="${esc(catLabel(c))}を1人増やす">＋</button></div>`).join('')}
     ${GOODS().map((x,i)=>`<label class="ln" style="--pen:var(--pg)"><span class="lp">${esc(gName(x))}<small>¥${fmt(x.price)}</small></span><input data-gid="${x.id}" inputmode="numeric" placeholder="0" value="${p.gs[x.id]||''}" aria-label="${esc(gName(x))}の数"><span class="lu">個</span><span class="la num" id="pag${i}"></span></label>`).join('')}
     <div class="ln adj"><span class="lp">使途不明金</span><div class="seg" role="group" aria-label="赤でマイナス、黒でプラス"><button class="sr" data-red="1" aria-pressed="${p.red!==false}">赤 −</button><button class="sb" data-red="0" aria-pressed="${p.red===false}">黒 ＋</button></div><input data-f="a" inputmode="numeric" placeholder="0" value="${p.a||''}" aria-label="使途不明金の金額" class="wide ${p.red!==false?'red':''}"></div>
-    <label class="ln exr"><span class="lp">備品購入</span><span class="lnote">封入額から引く</span><input data-f="ex" class="wide" inputmode="numeric" placeholder="0" value="${p.ex||''}" aria-label="備品購入の金額"></label>
+    <div class="ln exr"><span class="lp">備品購入</span><span class="lnote">封入額から引く</span><span class="la num exs" id="exSum"></span></div>
+    <div class="exl">${p.exi.map((x,i)=>`<div class="exrow"><input class="exn" data-exi="${i}" data-k="n" placeholder="品名" value="${esc(x.n)}" aria-label="購入品${i+1}の品名"><input class="exa" data-exi="${i}" data-k="a" inputmode="numeric" placeholder="金額" value="${x.a||''}" aria-label="購入品${i+1}の金額"><button class="x exdel" data-exdel="${i}" aria-label="購入品${i+1}を消す">×</button></div>`).join('')}<button class="x exadd" id="exAdd">＋ 購入品を追加</button></div>
     <div class="sh-foot" id="shFoot"></div>
    </div>
    <div class="nav"><button class="btn ghost" id="prev">← 前のページ</button><button class="btn" id="next">次のページ →</button></div>
    <div class="tools" style="justify-content:space-between;margin-top:4px"><button class="x" id="editCats">区分・物販を編集</button><button class="x" id="delPage">このページを削除</button></div>
    <div class="cum"><h3 id="cumT"></h3><div class="kv" id="kvCum"></div></div>
-   <div class="env" id="env"><span class="el" id="envL">実際封入額</span><span class="ev num" id="envV"></span><span class="es" id="envS"></span></div>`;
+   <div class="env" id="env"><span class="el" id="envL">実際封入額</span><span class="ev num" id="envV"></span><span class="es" id="envS"></span></div>
+   <button class="btn ghost wide tbbtn" id="tbOpen" hidden>天引き購入品の用紙を表示</button>`;
   updateNums()}
 function kvRows(rows){return rows.map(r=>r.sep?'<i class="kvsep"></i>':`<span class="k${r.b?' b':''}">${r.kh||esc(r.k)}</span><span class="num n">${r.n||''}</span><span class="num v${r.b?' vb':''}${r.neg?' neg':''}${r.tot?' tot':''}">${r.v}</span>`).join('')}
 function updateNums(){const ps=D().pages,k=D().cur,p=ps[k],r=pcalc(p),t=sumUpTo(ps,k),all=sumUpTo(ps,ps.length-1);
@@ -487,6 +504,8 @@ function updateNums(){const ps=D().pages,k=D().cur,p=ps[k],r=pcalc(p),t=sumUpTo(
   cr.push({sep:1});cr.push({k:'総合計',v:yen(t.gross),b:1,tot:1});
   $('#kvCum').innerHTML=kvRows(cr);
   $('#envL').textContent=k===0?'実際封入額（1ページ目まで）':`実際封入額（1〜${k+1}ページ目）`;
+  const es=$('#exSum');es.textContent=r.ex?'−¥'+fmt(r.ex):'¥0';es.classList.toggle('zero',!r.ex);
+  $('#tbOpen').hidden=!sumUpTo(ps,ps.length-1).ex;
   $('#envV').textContent=yen(t.net);$('#envS').textContent=t.ex?`総合計 ${yen(t.gross)} − 備品 ${yen(t.ex)}`:'備品購入なし';
   $('#hP').textContent=fmt(all.ppl);$('#hG').textContent=yen(all.gross);
   $('#prev').disabled=k===0;$('#next').textContent=last?'＋ 次のページ':'次のページ →';
@@ -515,14 +534,19 @@ $('#delShop').onclick=async()=>{if(S.sets.length<2)return;const name=shopName(S.
 function drawAll(){if(D().cur>=D().pages.length)D().cur=D().pages.length-1;$('#date').value=okDate(D().date)?D().date:today();drawSet();drawTabs();drawPage()}
 
 /* ---------- 入力 ---------- */
-$('#page').addEventListener('input',e=>{const el=e.target;if(el.tagName!=='INPUT')return;const p=D().pages[D().cur];const v=toN(el.value);
+$('#page').addEventListener('input',e=>{const el=e.target;if(el.tagName!=='INPUT')return;const p=D().pages[D().cur];
+  if(el.dataset.exi!=null){const x=p.exi[+el.dataset.exi];if(!x)return;if(el.dataset.k==='n')x.n=el.value.slice(0,20);else x.a=toN(el.value);p.ex=p.exi.reduce((a,y)=>a+(y.a||0),0);save();updateNums();return}
+  const v=toN(el.value);
   if(el.dataset.cid)p.c[el.dataset.cid]=v;else if(el.dataset.gid){p.gs=p.gs||{};p.gs[el.dataset.gid]=v}else p[el.dataset.f]=v;save();updateNums()});
-$('#page').addEventListener('change',e=>{const el=e.target;if(el.tagName==='INPUT'){const v=toN(el.value);el.value=v?String(v):''}});
+$('#page').addEventListener('change',e=>{const el=e.target;if(el.tagName==='INPUT'&&el.dataset.k!=='n'){const v=toN(el.value);el.value=v?String(v):''}});
 $('#page').addEventListener('focusin',e=>{if(e.target.tagName==='INPUT')e.target.select()});
 $('#page').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.tagName!=='INPUT')return;e.preventDefault();const ins=[...$('#page').querySelectorAll('input')];const i=ins.indexOf(e.target);if(ins[i+1])ins[i+1].focus();else e.target.blur()});
 $('#page').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;const p=D().pages[D().cur];
   if(t.dataset.st!=null){const id=t.dataset.cid;const v=Math.max(0,(p.c[id]||0)+(+t.dataset.st));p.c[id]=v;const inp=[...$('#page').querySelectorAll('input[data-cid]')].find(x=>x.dataset.cid===id);if(inp)inp.value=v?String(v):'';save();updateNums();try{navigator.vibrate&&navigator.vibrate(10)}catch(_){}return}
   if(t.dataset.red!=null){p.red=t.dataset.red==='1';save();t.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));t.closest('.adj').querySelector('input').classList.toggle('red',p.red);updateNums();return}
+  if(t.id==='exAdd'){p.exi=p.exi||[];p.exi.push({n:'',a:0});save();drawPage();const ns=$('#page').querySelectorAll('input.exn');ns[ns.length-1].focus();return}
+  if(t.dataset.exdel!=null){p.exi.splice(+t.dataset.exdel,1);p.ex=p.exi.reduce((a,y)=>a+(y.a||0),0);save();drawPage();return}
+  if(t.id==='tbOpen'){showTb(makeRec());return}
   if(t.id==='prev'){go(D().cur-1);return}
   if(t.id==='next'){if(D().cur===D().pages.length-1)addPage();else go(D().cur+1);return}
   if(t.id==='delPage'){const k=D().cur;const r=pcalc(p);const has=r.ppl||r.goods||p.a||p.ex;
@@ -537,9 +561,18 @@ $('#clearDraft').onclick=async()=>{if(!await ask('新しい日を始めますか
   const old=S.draft;S.draft=blankDraft();save();drawAll();toast('消しました',()=>{S.draft=old;save();drawAll()})};
 
 /* ---------- 売上報告書（スクショ用） ---------- */
-function makeRec(){const ps=D().pages;const t=sumUpTo(ps,ps.length-1);return Object.assign(t,{date:okDate(D().date)?D().date:today()})}
+function makeRec(){const ps=D().pages;const t=sumUpTo(ps,ps.length-1);const it=[].concat(...ps.map(p=>Array.isArray(p.exi)?p.exi.filter(x=>x.a>0):(p.ex?[{n:'',a:p.ex}]:[])));return Object.assign(t,{date:okDate(D().date)?D().date:today(),exItems:it})}
+function showTb(r){const s=S.set,it=r.exItems;
+  $('#paper').className='paper tb';
+  $('#paper').innerHTML=`<div><div class="pp"><span class="shop">${esc(s.shop||'店名未設定')}</span><span class="who">${s.who?'担当：'+esc(s.who):''}</span></div>
+   <div class="tbt">売上天引き購入品</div>
+   <div class="pdate">${jdate(r.date).replace('）','曜日）')}</div></div>
+   <div class="tbs"><span class="k">売上金額</span><span class="num v">¥${fmt(r.gross)}</span></div>
+   <div class="tbl">${it.map(x=>`<span class="k">・${esc(x.n||'（品名なし）')}</span><span class="num v">−¥${fmt(x.a)}</span>`).join('')}</div>
+   <div class="penc"><span class="k">実際封入額</span><span class="num v">¥${fmt(r.net)}</span><span class="sub">購入品 ${it.length}点・計 ¥${fmt(r.ex)}</span></div>`;
+  $('#ov').hidden=false;$('#ov').scrollTop=0;$('#ovClose').focus({preventScroll:true})}
 $('#preview').onclick=()=>{const r=makeRec(),s=S.set,adj=r.adj;
-  $('#paper').innerHTML=`<div><div class="pp"><span class="shop">${esc(s.shop||'店名未設定')}</span><span class="who">${s.who?'担当：'+esc(s.who):''}</span></div><div class="pdate">${jdate(r.date).replace('）','曜日）')}</div></div>
+  $('#paper').className='paper';$('#paper').innerHTML=`<div><div class="pp"><span class="shop">${esc(s.shop||'店名未設定')}</span><span class="who">${s.who?'担当：'+esc(s.who):''}</span></div><div class="pdate">${jdate(r.date).replace('）','曜日）')}</div></div>
    <div class="pdet">
     ${CATS().map(c=>`<span class="num">${c.name?esc(c.name)+' ':''}${fmt(c.price)}×</span><span class="num r">${r.c[c.id]||0}人</span><span class="num r">= ${fmt(c.price*(r.c[c.id]||0))}</span>`).join('')}
     ${GOODS().map(x=>`<span>${esc(gName(x))}</span><span class="num r">${r.gs[x.id]||0}個</span><span class="num r">= ${fmt(x.price*(r.gs[x.id]||0))}</span>`).join('')}
