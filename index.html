@@ -331,6 +331,9 @@ h2.s,.ph h2,.wz h2{font-weight:700}
 .tbs{display:flex;justify-content:space-between;align-items:baseline;font-weight:900;font-size:clamp(22px,7vw,30px);padding-top:8px}
 .tbl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 10px;font-size:clamp(19px,5.8vw,24px);font-weight:700;padding-bottom:12px;border-bottom:3px solid #111}
 .tbl .k{overflow-wrap:anywhere}.tbl .v{text-align:right}
+.nwi{margin:12px 0}.nwi b{display:block;font-size:15px;color:var(--mute);font-weight:600}
+.nwi ul{margin:4px 0 0;padding-left:1.2em;display:grid;gap:6px;font-size:16px;line-height:1.55}
+#news .mcard{max-height:88vh;overflow:auto}
 </style>
 </head>
 <body>
@@ -395,6 +398,11 @@ h2.s,.ph h2,.wz h2{font-weight:700}
   <button class="btn wide copyb" id="rCopy">送信文をコピー</button>
   <p class="hint" id="rHint">コピーしたら、LINEのトークに貼り付けて送ってください</p>
   <div class="tools"><button class="btn ghost" id="rEdit">送信文を編集</button><button class="btn ghost" id="rClose">閉じる</button></div>
+</div></div>
+<div class="modal" id="news" hidden><div class="mcard" role="dialog" aria-modal="true" aria-labelledby="newsT">
+  <h3 id="newsT">アプリが新しくなりました</h3>
+  <div id="newsB"></div>
+  <div class="tools"><button class="btn" id="newsOk">OK</button></div>
 </div></div>
 <div class="modal" id="inv" hidden><div class="mcard" role="dialog" aria-modal="true" aria-labelledby="invT">
   <h3 id="invT">このアプリの紹介文</h3>
@@ -702,10 +710,19 @@ function ask(t,b,ok,danger){$('#mT').textContent=t;$('#mB').textContent=b;const 
 const done=v=>{$('#modal').hidden=true;if(res)res(v);res=null};
 $('#mOk').onclick=()=>done(true);$('#mNo').onclick=()=>done(false);
 $('#modal').onclick=e=>{if(e.target.id==='modal')done(false)};
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#inv').hidden){$('#inv').hidden=true;return}if(!$('#modal').hidden){done(false);return}if(!$('#rep').hidden){$('#rep').hidden=true;return}if(!$('#ov').hidden)$('#ov').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#news').hidden){$('#newsOk').click();return}if(!$('#inv').hidden){$('#inv').hidden=true;return}if(!$('#modal').hidden){done(false);return}if(!$('#rep').hidden){$('#rep').hidden=true;return}if(!$('#ov').hidden)$('#ov').hidden=true});
 
+/* 更新のお知らせ：機能を変えたら、ここに1件足して v を1つ上げる（初めての人には出さない） */
+const NEWS=[
+  {v:1,d:'12/9',t:['複数の店舗で使う人向けに、店舗ごとに料金区分・物販・送信文・ノートを分けて保存できるようになりました（設定の「＋ 別の店舗を追加」）']},
+  {v:2,d:'12/23',t:['備品購入を、品名と金額で何件でも入れられるようになりました（ノートの「＋ 購入品を追加」）','備品を入れた日は、封筒の下の「天引き購入品の用紙を表示」から、売上天引き購入品の用紙に書き写す画面を出せます']}];
+const NV=NEWS[NEWS.length-1].v;
+function showNews(){const list=NEWS.filter(n=>n.v>(S.seenNews||0));if(!list.length)return;
+  $('#newsB').innerHTML=list.slice().reverse().map(n=>`<div class="nwi"><b class="num">${n.d}</b><ul>${n.t.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
+  $('#news').hidden=false;$('#newsOk').focus()}
+$('#newsOk').onclick=()=>{S.seenNews=NV;save();$('#news').hidden=true};
 drawAll();
-if(!S.set.setup)openWiz(0);
+if(!S.set.setup){S.seenNews=NV;save();openWiz(0)}else showNews();
 }
 </script>
 </body>
