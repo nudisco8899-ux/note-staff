@@ -334,6 +334,7 @@ h2.s,.ph h2,.wz h2{font-weight:700}
 .nwi{margin:12px 0}.nwi b{display:block;font-size:15px;color:var(--mute);font-weight:600}
 .nwi ul{margin:4px 0 0;padding-left:1.2em;display:grid;gap:6px;font-size:16px;line-height:1.55}
 #news .mcard{max-height:88vh;overflow:auto}
+.csvlink{display:block;margin:8px auto 0;font-size:15px;min-height:40px}
 </style>
 </head>
 <body>
@@ -352,6 +353,7 @@ h2.s,.ph h2,.wz h2{font-weight:700}
     <h2 class="s">売上報告書</h2>
     <div class="row2"><input type="date" id="date" aria-label="営業日"><span class="hint" style="margin:0">営業日</span></div>
     <button class="btn wide" id="preview">売上報告書を見る</button>
+    <button class="x csvlink" id="csvSave">今日の分をCSVで保存</button>
     <div class="tools"><button class="btn ghost" id="clearDraft">新しい日を始める</button></div>
   </section>
 
@@ -565,8 +567,20 @@ function go(k){D().cur=Math.max(0,Math.min(k,D().pages.length-1));save();drawTab
 function addPage(){D().pages.push(newPage());go(D().pages.length-1);const f=$('#page input');if(f)f.focus({preventScroll:true})}
 $('#tabs').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.id==='addPage')addPage();else go(+t.dataset.go)});
 $('#date').addEventListener('change',e=>{if(okDate(e.target.value)){D().date=e.target.value;save()}});
-$('#clearDraft').onclick=async()=>{if(!await ask('新しい日を始めますか？',(S.sets.length>1?`「${shopName(S.set)}」の`:'')+'すべてのページの入力を消して、1ページ目からにします。','全部消す',true))return;
-  const old=S.draft;S.draft=blankDraft();save();drawAll();toast('消しました',()=>{S.draft=old;save();drawAll()})};
+/* ---------- CSV（その日の1行） ---------- */
+const cq=v=>{const t=String(v==null?'':v);return /[",\n\r]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t};
+function csvToday(){const r=makeRec(),s=S.set;
+  const h=['日付','店名','担当','ページ数',...CATS().map(c=>(c.name?c.name+' ':'')+c.price+'円'),'人数','入場料合計',...GOODS().map(x=>gName(x)+'（個）'),'物販合計','使途不明金','総合計','客単価','備品','実際封入額','備品内訳'];
+  const row=[r.date.replace(/-/g,'/'),s.shop||'',s.who||'',D().pages.length,...CATS().map(c=>r.c[c.id]||0),r.ppl,r.rev,...GOODS().map(x=>r.gs[x.id]||0),r.goods,r.adj,r.gross,avg(r.gross,r.ppl),r.ex,r.net,r.exItems.map(x=>`${x.n||'備品'} ${x.a}円`).join(' / ')];
+  return [h,row].map(a=>a.map(cq).join(',')).join('\r\n')+'\r\n'}
+const hasDay=()=>{const r=makeRec();return !!(r.ppl||r.goods||r.adj||r.ex)};
+async function saveCsvToday(){const name=`売上報告_${(S.set.shop||'店名未設定').replace(/[\\/:*?"<>|\s]/g,'')}_${makeRec().date}.csv`,data='\ufeff'+csvToday();
+  try{if(window.claude&&window.claude.use){const dl=await window.claude.use('downloads');if(dl){await dl.save({filename:name,data});return name}}}catch(e){if(e&&e.code==='declined')return null}
+  try{const u=URL.createObjectURL(new Blob([data],{type:'text/csv'}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return name}catch(e){return null}}
+$('#csvSave').onclick=async()=>{if(!hasDay()){toast('まだ入力がありません');return}const n=await saveCsvToday();toast(n?'CSVを保存しました（'+n+'）':'CSVを保存できませんでした')};
+$('#clearDraft').onclick=async()=>{const has=hasDay();if(!await ask('新しい日を始めますか？',(S.sets.length>1?`「${shopName(S.set)}」の`:'')+'すべてのページの入力を消して、1ページ目からにします。'+(has?'消す前に、今日の分をCSVファイルで保存します（スマホのダウンロードフォルダ）。':''),'全部消す',true))return;
+  let n=null;if(has)n=await saveCsvToday();
+  const old=S.draft;S.draft=blankDraft();save();drawAll();toast(has?(n?'CSVを保存して消しました':'消しました（CSVは保存できませんでした）'):'消しました',()=>{S.draft=old;save();drawAll()})};
 
 /* ---------- 売上報告書（スクショ用） ---------- */
 function makeRec(){const ps=D().pages;const t=sumUpTo(ps,ps.length-1);const it=[].concat(...ps.map(p=>Array.isArray(p.exi)?p.exi.filter(x=>x.a>0):(p.ex?[{n:'',a:p.ex}]:[])));return Object.assign(t,{date:okDate(D().date)?D().date:today(),exItems:it})}
@@ -715,7 +729,8 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#news'
 /* 更新のお知らせ：機能を変えたら、ここに1件足して v を1つ上げる（初めての人には出さない） */
 const NEWS=[
   {v:1,d:'12/9',t:['複数の店舗で使う人向けに、店舗ごとに料金区分・物販・送信文・ノートを分けて保存できるようになりました（設定の「＋ 別の店舗を追加」）']},
-  {v:2,d:'12/23',t:['備品購入を、品名と金額で何件でも入れられるようになりました（ノートの「＋ 購入品を追加」）','備品を入れた日は、封筒の下の「天引き購入品の用紙を表示」から、売上天引き購入品の用紙に書き写す画面を出せます']}];
+  {v:2,d:'12/23',t:['備品購入を、品名と金額で何件でも入れられるようになりました（ノートの「＋ 購入品を追加」）','備品を入れた日は、封筒の下の「天引き購入品の用紙を表示」から、売上天引き購入品の用紙に書き写す画面を出せます']},
+  {v:3,d:'12/26',t:['「新しい日を始める」を押すと、消す前にその日の分がCSVファイルで自動保存されるようになりました（スマホのダウンロードフォルダ）','途中で残したいときは「売上報告書を見る」の下の「今日の分をCSVで保存」でも保存できます']}];
 const NV=NEWS[NEWS.length-1].v;
 function showNews(){const list=NEWS.filter(n=>n.v>(S.seenNews||0));if(!list.length)return;
   $('#newsB').innerHTML=list.slice().reverse().map(n=>`<div class="nwi"><b class="num">${n.d}</b><ul>${n.t.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
