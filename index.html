@@ -343,6 +343,7 @@ h2.s,.ph h2,.wz h2{font-weight:700}
 .bars i{background:var(--barbg)}.mlab.warn{color:var(--warnink)}
 .exrow input.exa,.ln.exr .exs{color:var(--neg)}
 .sheet .seg .sr[aria-pressed=true]{color:light-dark(#fff,#1e2321)}
+.ask p{margin:0;font-size:16px;line-height:1.7;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -383,6 +384,10 @@ h2.s,.ph h2,.wz h2{font-weight:700}
     <pre class="rtext" id="tplPrev"></pre>
     <div class="tools"><button class="btn ghost" id="tplReset">最初の形に戻す</button></div>
   </section>
+  <section class="ask">
+    <h2 class="s">要望を聞かせてください</h2>
+    <p>「ここが使いにくい」「こんな機能がほしい」など、気になることがあれば担当まで気軽に伝えてください。小さなことでも検討して、できるものはアプリに反映します。</p>
+  </section>
   <p class="foot">入力と設定は、このスマホの中だけに保存されます。</p>
 </div>
 
@@ -412,6 +417,7 @@ h2.s,.ph h2,.wz h2{font-weight:700}
 <div class="modal" id="news" hidden><div class="mcard" role="dialog" aria-modal="true" aria-labelledby="newsT">
   <h3 id="newsT">アプリが新しくなりました</h3>
   <div id="newsB"></div>
+  <p class="hint">使いにくいところや、ほしい機能があれば担当まで気軽に伝えてください。検討して反映します。</p>
   <div class="tools"><button class="btn" id="newsOk">OK</button></div>
 </div></div>
 <div class="modal" id="inv" hidden><div class="mcard" role="dialog" aria-modal="true" aria-labelledby="invT">
@@ -719,7 +725,7 @@ $('#openWiz').onclick=()=>openWiz(1);
 $('#page').addEventListener('click',e=>{if(e.target.closest('#editCats'))openWiz(2,true)});
 
 /* ---------- 招待文 ---------- */
-const INV='【ノート集計アプリのご案内】\n\nお疲れ様です。\n入場の集計に使えるノート集計アプリを共有します。\nノート1ページごとの人数を入力すると、累計・売上報告書・人数報告文まで作成できます。\n売上報告書は書き写すだけで良いので楽して時短になると思います。\n\n■URL\nhttps://nudisco8899-ux.github.io/note-staff/\n\n■使い始め方\n1. スマホのChromeで上のURLを開く\n2. 右上の「⋮」→「ホーム画面に追加」\n　（iPhoneはSafariの共有ボタン→「ホーム画面に追加」）\n3. 初回の設定ガイドで、店名・担当者名・料金区分・物販・報告文を登録\n\n■主な機能\n・ページごとの人数入力で、小計と累計を自動計算\n・売上報告書（スクショ用）をボタン1つで作成\n・人数報告文を作成してコピー、LINEに貼り付けて送信\n・料金区分や物販は、あとから追加・変更可能\n・複数の店舗を登録して切り替え可能（ノートも店舗ごとに保存）\n\n■注意事項\n・入力したデータは各自のスマホ内にのみ保存されます\n・アカウント登録は不要です\n\n改善要望は担当までお願いします。';
+const INV='【ノート集計アプリのご案内】\n\nお疲れ様です。\n入場の集計に使えるノート集計アプリを共有します。\nノート1ページごとの人数を入力すると、累計・売上報告書・人数報告文まで作成できます。\n売上報告書は書き写すだけで良いので楽して時短になると思います。\n\n■URL\nhttps://nudisco8899-ux.github.io/note-staff/\n\n■使い始め方\n1. スマホのChromeで上のURLを開く\n2. 右上の「⋮」→「ホーム画面に追加」\n　（iPhoneはSafariの共有ボタン→「ホーム画面に追加」）\n3. 初回の設定ガイドで、店名・担当者名・料金区分・物販・報告文を登録\n\n■主な機能\n・ページごとの人数入力で、小計と累計を自動計算\n・売上報告書（スクショ用）をボタン1つで作成\n・人数報告文を作成してコピー、LINEに貼り付けて送信\n・料金区分や物販は、あとから追加・変更可能\n・複数の店舗を登録して切り替え可能（ノートも店舗ごとに保存）\n\n■注意事項\n・入力したデータは各自のスマホ内にのみ保存されます\n・アカウント登録は不要です\n\n使いにくいところや、ほしい機能があれば担当まで気軽に伝えてください。検討して反映します。';
 $('#invOpen').onclick=()=>{$('#invText').textContent=INV;$('#inv').hidden=false;$('#invShare').hidden=!navigator.share;$('#invCopy').focus()};
 $('#invCopy').onclick=async()=>{try{await navigator.clipboard.writeText(INV);toast('招待文をコピーしました')}catch(e){const r=document.createRange();r.selectNodeContents($('#invText'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);toast('文を選択しました。長押しでコピーしてください')}};
 $('#invShare').onclick=async()=>{try{await navigator.share({text:INV})}catch(e){if(e&&e.name==='AbortError')return;$('#invCopy').click()}};
@@ -743,7 +749,8 @@ const NEWS=[
   {v:2,d:'12/23',t:['備品購入を、品名と金額で何件でも入れられるようになりました（ノートの「＋ 購入品を追加」）','備品を入れた日は、封筒の下の「天引き購入品の用紙を表示」から、売上天引き購入品の用紙に書き写す画面を出せます']},
   {v:3,d:'12/26',t:['「新しい日を始める」を押すと、消す前にその日の分がCSVファイルで自動保存されるようになりました（スマホのダウンロードフォルダ）','途中で残したいときは「売上報告書を見る」の下の「今日の分をCSVで保存」でも保存できます']},
   {v:4,d:'12/27',t:['開いた日にまだ何も入力していなければ、営業日が自動でその日の日付になるようにしました（入力済みのノートの日付は変わりません）']},
-  {v:5,d:'12/27',t:['スマホをダークモードにしているときは、ノートの紙面も暗い色になるようにしました（売上報告書と天引き用紙は書き写しやすいよう白のままです）']}];
+  {v:5,d:'12/27',t:['スマホをダークモードにしているときは、ノートの紙面も暗い色になるようにしました（売上報告書と天引き用紙は書き写しやすいよう白のままです）']},
+  {v:6,d:'12/27',t:['使いにくいところや、ほしい機能の要望を受け付けています。担当まで気軽に伝えてください（設定の下の「要望を聞かせてください」にも書いてあります）']}];
 const NV=NEWS[NEWS.length-1].v;
 function showNews(){const list=NEWS.filter(n=>n.v>(S.seenNews||0));if(!list.length)return;
   $('#newsB').innerHTML=list.slice().reverse().map(n=>`<div class="nwi"><b class="num">${n.d}</b><ul>${n.t.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
