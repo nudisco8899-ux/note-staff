@@ -344,6 +344,8 @@ h2.s,.ph h2,.wz h2{font-weight:700}
 .exrow input.exa,.ln.exr .exs{color:var(--neg)}
 .sheet .seg .sr[aria-pressed=true]{color:light-dark(#fff,#1e2321)}
 .ask p{margin:0;font-size:16px;line-height:1.7;color:var(--ink)}
+.thm{cursor:default;margin-top:8px;flex-direction:column;align-items:stretch;gap:8px}.thm .seg{width:100%}.thm .seg button{flex:1;min-height:44px}
+#thm button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 </style>
 </head>
 <body>
@@ -369,6 +371,7 @@ h2.s,.ph h2,.wz h2{font-weight:700}
   <section>
     <h2 class="s">設定</h2>
     <div class="sumlist" id="setSum"></div>
+    <div class="tgl thm"><span>表示<br><span class="hint">明るさの切り替え。「自動」はスマホの設定に合わせます</span></span><div class="seg" id="thm" role="group" aria-label="表示の明るさ"><button data-th="auto">自動</button><button data-th="light">ライト</button><button data-th="dark">ダーク</button></div></div>
     <div class="tools"><button class="btn" id="openWiz">店名・料金区分・物販を変える</button><button class="btn ghost" id="invOpen">このアプリを紹介</button></div>
     <h3 class="pv" style="margin-top:16px">店舗</h3>
     <p class="hint" style="margin:0 0 4px">複数の店舗で働く場合は、店舗ごとに料金区分・物販・送信文を登録しておくと、ノートの上で切り替えられます。ノートの入力も店舗ごとに別々に残ります。</p>
@@ -559,7 +562,9 @@ $('#delShop').onclick=async()=>{if(S.sets.length<2)return;const name=shopName(S.
 /* 入力がまだない日は、開いた日の日付にそろえる（入力済みのノートの日付は変えない） */
 function freshDate(){const t=sumUpTo(D().pages,D().pages.length-1);if(!t.ppl&&!t.goods&&!t.adj&&!t.ex&&D().date!==today()){D().date=today();save()}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){const d=D().date;freshDate();if(D().date!==d)$('#date').value=D().date}});
-function drawAll(){freshDate();if(D().cur>=D().pages.length)D().cur=D().pages.length-1;$('#date').value=okDate(D().date)?D().date:today();drawSet();drawTabs();drawPage()}
+function applyTheme(){const t=S.theme||'auto',r=document.documentElement;if(t==='auto')delete r.dataset.theme;else r.dataset.theme=t;document.querySelectorAll('#thm button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.th===t))}
+$('#thm').addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(!b)return;S.theme=b.dataset.th;save();applyTheme()});
+function drawAll(){freshDate();applyTheme();if(D().cur>=D().pages.length)D().cur=D().pages.length-1;$('#date').value=okDate(D().date)?D().date:today();drawSet();drawTabs();drawPage()}
 
 /* ---------- 入力 ---------- */
 $('#page').addEventListener('input',e=>{const el=e.target;if(el.tagName!=='INPUT')return;const p=D().pages[D().cur];
@@ -751,7 +756,8 @@ const NEWS=[
   {v:3,d:'12/26',t:['「新しい日を始める」を押すと、消す前にその日の分がCSVファイルで自動保存されるようになりました（スマホのダウンロードフォルダ）','途中で残したいときは「売上報告書を見る」の下の「今日の分をCSVで保存」でも保存できます']},
   {v:4,d:'12/27',t:['開いた日にまだ何も入力していなければ、営業日が自動でその日の日付になるようにしました（入力済みのノートの日付は変わりません）']},
   {v:5,d:'12/27',t:['スマホをダークモードにしているときは、ノートの紙面も暗い色になるようにしました（売上報告書と天引き用紙は書き写しやすいよう白のままです）']},
-  {v:6,d:'12/27',t:['使いにくいところや、ほしい機能の要望を受け付けています。担当まで気軽に伝えてください（設定の下の「要望を聞かせてください」にも書いてあります）','アプリはみんな共通なので、反映した変更は全員に入ります。お店ごとに違うことは、なるべく設定で選べる形にします']}];
+  {v:6,d:'12/27',t:['使いにくいところや、ほしい機能の要望を受け付けています。担当まで気軽に伝えてください（設定の下の「要望を聞かせてください」にも書いてあります）','アプリはみんな共通なので、反映した変更は全員に入ります。お店ごとに違うことは、なるべく設定で選べる形にします']},
+  {v:7,d:'12/27',t:['設定に「表示」を追加しました。自動（スマホに合わせる）・ライト・ダークから選べます']}];
 const NV=NEWS[NEWS.length-1].v;
 function showNews(){const list=NEWS.filter(n=>n.v>(S.seenNews||0));if(!list.length)return;
   $('#newsB').innerHTML=list.slice().reverse().map(n=>`<div class="nwi"><b class="num">${n.d}</b><ul>${n.t.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
