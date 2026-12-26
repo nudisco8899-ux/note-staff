@@ -335,6 +335,14 @@ h2.s,.ph h2,.wz h2{font-weight:700}
 .nwi ul{margin:4px 0 0;padding-left:1.2em;display:grid;gap:6px;font-size:16px;line-height:1.55}
 #news .mcard{max-height:88vh;overflow:auto}
 .csvlink{display:block;margin:8px auto 0;font-size:15px;min-height:40px}
+/* ===== ダークモードのノート（スマホがダークのときだけ。報告書・天引き用紙は白のまま） ===== */
+:root{--paper:light-dark(#f7f2e7,#1e2321);--pink:light-dark(#1d2433,#e8e6df);--pmute:light-dark(#6a6f7d,#a3aaa6);--rule:light-dark(#d3dae6,#36423d);--margin:light-dark(#e2a092,#8a4a3e);--ph:light-dark(#b9b3a6,#5d6662);
+ --p1500:light-dark(#1d7a55,#5fd3a5);--p1200:light-dark(#c23b2a,#ff8a73);--p1000:light-dark(#2556c4,#8eaeff);--pg:light-dark(#4a4f5c,#b8bdc8);
+ --q1:light-dark(#1d7a55,#5fd3a5);--q2:light-dark(#c23b2a,#ff8a73);--q3:light-dark(#2556c4,#8eaeff);--q4:light-dark(#a15c00,#f0b54a);--q5:light-dark(#7a4f2a,#d9a877);--q6:light-dark(#4a4f5c,#b8bdc8);
+ --barbg:light-dark(#ddd6c7,#2f3834);--neg:light-dark(#c4361e,#ff8a73);--warnink:light-dark(#a15c00,#f0b54a)}
+.bars i{background:var(--barbg)}.mlab.warn{color:var(--warnink)}
+.exrow input.exa,.ln.exr .exs{color:var(--neg)}
+.sheet .seg .sr[aria-pressed=true]{color:light-dark(#fff,#1e2321)}
 </style>
 </head>
 <body>
@@ -421,7 +429,7 @@ h2.s,.ph h2,.wz h2{font-weight:700}
 <script>
 {
 const KEY='note-staff-v2';
-const PAL=['#1d7a55','#c23b2a','#2556c4','#a15c00','#7a4f2a','#4a4f5c'];
+const PAL=['var(--q1)','var(--q2)','var(--q3)','var(--q4)','var(--q5)','var(--q6)'];
 const TPL_DEF='【{時}時時点】{店名}\nトータル入場数：{入場数}名\n現在の店内人数：{店内}名　{満}\n宜しくお願いします。';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -734,7 +742,8 @@ const NEWS=[
   {v:1,d:'12/9',t:['複数の店舗で使う人向けに、店舗ごとに料金区分・物販・送信文・ノートを分けて保存できるようになりました（設定の「＋ 別の店舗を追加」）']},
   {v:2,d:'12/23',t:['備品購入を、品名と金額で何件でも入れられるようになりました（ノートの「＋ 購入品を追加」）','備品を入れた日は、封筒の下の「天引き購入品の用紙を表示」から、売上天引き購入品の用紙に書き写す画面を出せます']},
   {v:3,d:'12/26',t:['「新しい日を始める」を押すと、消す前にその日の分がCSVファイルで自動保存されるようになりました（スマホのダウンロードフォルダ）','途中で残したいときは「売上報告書を見る」の下の「今日の分をCSVで保存」でも保存できます']},
-  {v:4,d:'12/27',t:['開いた日にまだ何も入力していなければ、営業日が自動でその日の日付になるようにしました（入力済みのノートの日付は変わりません）']}];
+  {v:4,d:'12/27',t:['開いた日にまだ何も入力していなければ、営業日が自動でその日の日付になるようにしました（入力済みのノートの日付は変わりません）']},
+  {v:5,d:'12/27',t:['スマホをダークモードにしているときは、ノートの紙面も暗い色になるようにしました（売上報告書と天引き用紙は書き写しやすいよう白のままです）']}];
 const NV=NEWS[NEWS.length-1].v;
 function showNews(){const list=NEWS.filter(n=>n.v>(S.seenNews||0));if(!list.length)return;
   $('#newsB').innerHTML=list.slice().reverse().map(n=>`<div class="nwi"><b class="num">${n.d}</b><ul>${n.t.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
