@@ -541,7 +541,10 @@ $('#delShop').onclick=async()=>{if(S.sets.length<2)return;const name=shopName(S.
   const i=S.sets.findIndex(x=>x.id===S.act);sync();const old=Object.assign(cp(actE()),{draft:S.draft});
   const next=S.sets[i+1]||S.sets[i-1];switchShop(next.id,true);S.sets.splice(i,1);save();drawAll();
   toast(`「${name}」を削除しました`,()=>{S.sets.splice(i,0,old);switchShop(old.id,true)})};
-function drawAll(){if(D().cur>=D().pages.length)D().cur=D().pages.length-1;$('#date').value=okDate(D().date)?D().date:today();drawSet();drawTabs();drawPage()}
+/* 入力がまだない日は、開いた日の日付にそろえる（入力済みのノートの日付は変えない） */
+function freshDate(){const t=sumUpTo(D().pages,D().pages.length-1);if(!t.ppl&&!t.goods&&!t.adj&&!t.ex&&D().date!==today()){D().date=today();save()}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){const d=D().date;freshDate();if(D().date!==d)$('#date').value=D().date}});
+function drawAll(){freshDate();if(D().cur>=D().pages.length)D().cur=D().pages.length-1;$('#date').value=okDate(D().date)?D().date:today();drawSet();drawTabs();drawPage()}
 
 /* ---------- 入力 ---------- */
 $('#page').addEventListener('input',e=>{const el=e.target;if(el.tagName!=='INPUT')return;const p=D().pages[D().cur];
@@ -730,7 +733,8 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#news'
 const NEWS=[
   {v:1,d:'12/9',t:['複数の店舗で使う人向けに、店舗ごとに料金区分・物販・送信文・ノートを分けて保存できるようになりました（設定の「＋ 別の店舗を追加」）']},
   {v:2,d:'12/23',t:['備品購入を、品名と金額で何件でも入れられるようになりました（ノートの「＋ 購入品を追加」）','備品を入れた日は、封筒の下の「天引き購入品の用紙を表示」から、売上天引き購入品の用紙に書き写す画面を出せます']},
-  {v:3,d:'12/26',t:['「新しい日を始める」を押すと、消す前にその日の分がCSVファイルで自動保存されるようになりました（スマホのダウンロードフォルダ）','途中で残したいときは「売上報告書を見る」の下の「今日の分をCSVで保存」でも保存できます']}];
+  {v:3,d:'12/26',t:['「新しい日を始める」を押すと、消す前にその日の分がCSVファイルで自動保存されるようになりました（スマホのダウンロードフォルダ）','途中で残したいときは「売上報告書を見る」の下の「今日の分をCSVで保存」でも保存できます']},
+  {v:4,d:'12/27',t:['開いた日にまだ何も入力していなければ、営業日が自動でその日の日付になるようにしました（入力済みのノートの日付は変わりません）']}];
 const NV=NEWS[NEWS.length-1].v;
 function showNews(){const list=NEWS.filter(n=>n.v>(S.seenNews||0));if(!list.length)return;
   $('#newsB').innerHTML=list.slice().reverse().map(n=>`<div class="nwi"><b class="num">${n.d}</b><ul>${n.t.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
